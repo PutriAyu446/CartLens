@@ -116,6 +116,7 @@ def show_result(items, bundle, ambang, key):
             final[["item", "kategori"]].rename(columns={"item": "item_name", "kategori": "label"})
                 .to_csv(index=False).encode("utf-8"),
             file_name="hasil_koreksi.csv", mime="text/csv",
+            key=f"dl_{key}",
             help="Format sama dengan data/labeled_9kat_final.csv, bisa ditambahkan ke data latih.")
 
 
