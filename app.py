@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 import modeling
 from budget_utils import BATAS, JENIS_OPTIONS, hitung_ringkasan, lengkapi_tabel, rp
 from insight_utils import budget_kating, cari_anomali
-from receipt_utils import group_lines, parse_items, parse_manual_text
+from receipt_utils import footer_start, group_lines, parse_items, parse_manual_text
 
 st.set_page_config(page_title="CartLens", page_icon="🧾", layout="wide")
 KOLOM = ["item", "kategori", "jenis", "harga", "keyakinan", "cek"]
@@ -44,7 +44,8 @@ def read_receipt(image: Image.Image):
     scale = min(1800 / max(w, h), 2.5)  # perbesar foto kecil, kecilkan foto raksasa
     if abs(scale - 1) > 0.05:
         image = image.resize((int(w * scale), int(h * scale)), Image.LANCZOS)
-    return group_lines(load_ocr().readtext(np.array(image)))
+    raw = load_ocr().readtext(np.array(image))
+    return group_lines(raw), raw
 
 
 def classify(items, bundle, ambang):
@@ -242,7 +243,8 @@ with st.sidebar:
                                            "kelas": "lainnya dilatih sebagai kategori"}[m])
     ambang = st.slider("Ambang keyakinan", 0.1, 0.9, float(modeling.AMBANG_DEFAULT), 0.05,
                        help="Mode cadangan: di bawah ambang → dialihkan ke lainnya. Mode kelas: di bawah ambang → ⚠️.")
-    show_raw = st.checkbox("Tampilkan teks mentah OCR", value=False)
+    show_raw = st.checkbox("🐞 Debug OCR (teks lengkap)", value=False,
+                           help="Tampilkan semua teks hasil OCR: baris gabungan dan tiap deteksi mentah beserta confidence. Matikan kalau tidak dipakai.")
 
 try:
     bundle = load_bundle(mode)
@@ -285,9 +287,21 @@ with tab_foto:
                 except ImportError:
                     st.error("EasyOCR belum terpasang. Jalankan: pip install easyocr")
                     st.stop()
-            lines = st.session_state[ocr_key]
+            lines, raw = st.session_state[ocr_key]
             items = parse_items(lines)
-            if show_raw or not items:
+            if show_raw:
+                with st.expander("🐞 Debug OCR", expanded=True):
+                    cut = footer_start(lines)
+                    st.caption(f"{len(raw)} deteksi → {len(lines)} baris. "
+                               + (f"Footer terdeteksi mulai baris #{cut}, baris itu dan setelahnya diabaikan."
+                                  if cut is not None else "Footer tidak terdeteksi, semua baris dipakai."))
+                    st.text_area("Teks lengkap (baris gabungan)",
+                                 "\n".join(f"{i:>3}{' ✂' if i == cut else '  '} {t}" for i, t in enumerate(lines)),
+                                 height=260)
+                    st.dataframe(pd.DataFrame(
+                        [{"teks": t, "conf": round(float(c), 3), "x": int(b[0][0]), "y": int(b[0][1])}
+                         for b, t, c in raw]), use_container_width=True)
+            elif not items:
                 st.text_area("Teks mentah OCR (untuk pengecekan)", "\n".join(lines), height=220)
             show_result(items, bundle, ambang, f"{key}_{mode}")
 
