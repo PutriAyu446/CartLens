@@ -66,6 +66,25 @@ def group_lines(results, y_tol=0.6):
     return [" ".join(c["t"] for c in sorted(l, key=lambda b: b["x"])) for l in lines]
 
 
+def normalize_lines(lines):
+    """Rapikan kesalahan umum EasyOCR sebelum diparse (tidak mengubah jumlah baris).
+    - spasi sebelum pemisah ribuan: "69 .000" -> "69.000"
+    - tanda @ salah baca jadi 0 di depan harga satuan: "1x 069.000" -> "1x @69.000"
+    - kurung/pipa di tengah kata salah baca huruf l: "Tota]" -> "Total"
+    - huruf o/O di antara angka salah baca nol: "190.0oo" -> "190.000"
+    - "1x" salah baca "Ix"/"lx" di awal baris"""
+    out = []
+    for raw in lines:
+        t = raw
+        t = re.sub(r"(?<=[A-Za-z])[\]|](?=\s|$|[A-Za-z])", "l", t)       # Tota] -> Total
+        t = re.sub(r"(?<=\d)\s+(?=[.,]\d{3}\b)", "", t)                   # 69 .000 -> 69.000
+        t = re.sub(r"(?<=[.,0-9])[oO](?=[oO0-9]|\b)", "0", t)               # 190.0oo -> 190.000
+        t = re.sub(r"^\s*[Il|]\s*[xX×]\s*0(?=\d{2}[.,]\d{3})", "1x @", t)  # Ix 069.000 -> 1x @69.000
+        t = re.sub(r"^\s*[Il|]\s*[xX×]\b", "1x", t)
+        out.append(t)
+    return out
+
+
 def clean_name(text: str) -> str:
     s = PRICE_RE.sub(" ", text)
     s = re.sub(r"\brp\b\.?", " ", s, flags=re.I)
