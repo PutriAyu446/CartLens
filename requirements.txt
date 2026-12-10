@@ -1,0 +1,7 @@
+streamlit
+easyocr
+pandas
+numpy
+pillow
+joblib
+scikit-learn==1.6.1
