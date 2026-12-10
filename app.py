@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 import modeling
 from budget_utils import BATAS, JENIS_OPTIONS, hitung_ringkasan, lengkapi_tabel, rp
 from insight_utils import budget_kating, cari_anomali
-from receipt_utils import footer_start, group_lines, parse_items, parse_manual_text
+from receipt_utils import footer_start, group_lines, normalize_lines, parse_items, parse_manual_text
 
 st.set_page_config(page_title="CartLens", page_icon="🧾", layout="wide")
 KOLOM = ["item", "kategori", "jenis", "harga", "keyakinan", "cek"]
@@ -288,6 +288,7 @@ with tab_foto:
                     st.error("EasyOCR belum terpasang. Jalankan: pip install easyocr")
                     st.stop()
             lines, raw = st.session_state[ocr_key]
+            lines = normalize_lines(lines)  # rapikan salah baca OCR umum sebelum diparse
             items = parse_items(lines)
             if show_raw:
                 with st.expander("🐞 Debug OCR", expanded=True):
@@ -295,7 +296,7 @@ with tab_foto:
                     st.caption(f"{len(raw)} deteksi → {len(lines)} baris. "
                                + (f"Footer terdeteksi mulai baris #{cut}, baris itu dan setelahnya diabaikan."
                                   if cut is not None else "Footer tidak terdeteksi, semua baris dipakai."))
-                    st.text_area("Teks lengkap (baris gabungan)",
+                    st.text_area("Teks lengkap (baris gabungan, setelah dirapikan)",
                                  "\n".join(f"{i:>3}{' ✂' if i == cut else '  '} {t}" for i, t in enumerate(lines)),
                                  height=260)
                     st.dataframe(pd.DataFrame(
