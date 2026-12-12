@@ -9,7 +9,7 @@ import streamlit as st
 from PIL import Image, ImageOps
 
 import modeling
-from budget_utils import BATAS, JENIS_OPTIONS, hitung_ringkasan, lengkapi_tabel, rp
+from budget_utils import BATAS, JENIS_OPTIONS, default_jenis, hitung_ringkasan, lengkapi_tabel, rp
 from insight_utils import budget_kating, cari_anomali
 from receipt_utils import footer_start, group_lines, normalize_lines, parse_items
 
@@ -59,7 +59,7 @@ def classify(items, bundle, ambang):
             cek = "⚠️ kurang yakin"
         else:
             cek = "✅"
-        rows.append({"item": r["item"], "kategori": kat, "jenis": "ikut kategori",
+        rows.append({"item": r["item"], "kategori": kat, "jenis": default_jenis(kat),
                      "harga": int(r["harga"]), "keyakinan": float(yakin), "cek": cek})
     return pd.DataFrame(rows, columns=KOLOM)
 
@@ -72,14 +72,14 @@ def show_result(items, bundle, ambang, key):
     if base_key not in st.session_state:
         st.session_state[base_key] = classify(items, bundle, ambang) if items else pd.DataFrame(columns=KOLOM)
     st.subheader("Hasil (bisa kamu koreksi)")
-    st.caption("Ubah kategori atau jenis lewat dropdown, edit nama atau harga, atau tambah dan hapus baris. "
-               "Jenis “ikut kategori” artinya jenisnya mengikuti kategori (mis. hiburan = keinginan).")
+    st.caption("Ubah kategori atau jenis (kebutuhan/keinginan) lewat dropdown, edit nama atau harga, atau tambah dan hapus baris.")
     edited = st.data_editor(
         st.session_state[base_key], key=f"editor_{key}", num_rows="dynamic", use_container_width=True,
         column_config={
             "item": st.column_config.TextColumn("Item"),
             "kategori": st.column_config.SelectboxColumn("Kategori", options=bundle["kategori"]),
-            "jenis": st.column_config.SelectboxColumn("Jenis", options=JENIS_OPTIONS, default="ikut kategori"),
+            "jenis": st.column_config.SelectboxColumn("Jenis", options=JENIS_OPTIONS,
+                                                      help="Pilih kebutuhan atau keinginan."),
             "harga": st.column_config.NumberColumn("Harga (Rp)", min_value=0, step=500, format="%d"),
             "keyakinan": st.column_config.NumberColumn("Keyakinan", disabled=True),
             "cek": st.column_config.TextColumn("Status", disabled=True),

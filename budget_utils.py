@@ -3,30 +3,19 @@ Murni pandas/python, tidak butuh streamlit, jadi mudah diuji."""
 import pandas as pd
 
 # Pilihan di kolom "jenis" pada tabel koreksi
-JENIS_OPTIONS = ["ikut kategori", "kebutuhan", "keinginan"]
+JENIS_OPTIONS = ["kebutuhan", "keinginan"]
 
-# Jenis bawaan tiap kategori. Nama lama (makanan, minuman, belanja) dan baru
-# (makan/minuman, perawatan diri, lainnya) sama-sama didukung.
+# Jenis bawaan tiap kategori (9 kategori aktif).
 # Kategori yang tidak ada di daftar -> "belum ditentukan".
 JENIS_BAWAAN = {
-    "makanan": "kebutuhan",
-    "minuman": "kebutuhan",
-    "makan/minuman": "kebutuhan",
+    "makanan_minuman": "kebutuhan",
     "kesehatan": "kebutuhan",
     "transportasi": "kebutuhan",
-    "perawatan diri": "kebutuhan",
-    "hiburan": "keinginan",
-    "rumah tangga": "kebutuhan",
-    "pendidikan": "kebutuhan",
-    "elektronik & gadget": "keinginan",
-    "pakaian": "keinginan",
-    "barang pribadi": "keinginan",
-    "makanan_minuman": "kebutuhan",
     "perawatan_diri": "kebutuhan",
     "rumah_tangga": "kebutuhan",
-    "elektronik_gadget": "keinginan",
     "tagihan": "kebutuhan",
-    "belanja": "belum ditentukan",
+    "hiburan": "keinginan",
+    "elektronik_gadget": "keinginan",
     "lainnya": "belum ditentukan",
 }
 
@@ -42,6 +31,12 @@ def jenis_bawaan(kategori) -> str:
     return JENIS_BAWAAN.get(str(kategori).strip().lower(), "belum ditentukan")
 
 
+def default_jenis(kategori):
+    """Nilai awal kolom jenis: kebutuhan/keinginan sesuai kategori, atau None jika belum ditentukan."""
+    j = jenis_bawaan(kategori)
+    return j if j in ("kebutuhan", "keinginan") else None
+
+
 def jenis_pakai(kategori, jenis) -> str:
     """Jenis yang dipakai di hitungan: pilihan pengguna, atau ikut bawaan kategori."""
     j = str(jenis).strip().lower()
@@ -52,7 +47,7 @@ def jenis_pakai(kategori, jenis) -> str:
 
 def lengkapi_tabel(edited: pd.DataFrame, model) -> pd.DataFrame:
     """Rapikan tabel hasil koreksi: isi kategori yang kosong (baris baru) dengan
-    prediksi model, isi jenis yang kosong, dan hitung kolom jenis_pakai."""
+    prediksi model, isi jenis yang kosong dari kategori, dan hitung kolom jenis_pakai."""
     final = edited.dropna(subset=["item"]).copy()
     final = final[final["item"].astype(str).str.strip() != ""]
     if final.empty:
@@ -61,8 +56,10 @@ def lengkapi_tabel(edited: pd.DataFrame, model) -> pd.DataFrame:
     if miss.any():
         final.loc[miss, "kategori"] = model.predict(final.loc[miss, "item"].astype(str).str.lower())
     if "jenis" not in final:
-        final["jenis"] = "ikut kategori"
-    final["jenis"] = final["jenis"].fillna("ikut kategori").replace("", "ikut kategori")
+        final["jenis"] = None
+    miss_j = final["jenis"].isna() | final["jenis"].astype(str).str.strip().isin(["", "ikut kategori", "None", "nan"])
+    if miss_j.any():
+        final.loc[miss_j, "jenis"] = [default_jenis(k) for k in final.loc[miss_j, "kategori"]]
     final["harga"] = pd.to_numeric(final["harga"], errors="coerce").fillna(0)
     final["jenis_pakai"] = [jenis_pakai(k, j) for k, j in zip(final["kategori"], final["jenis"])]
     return final

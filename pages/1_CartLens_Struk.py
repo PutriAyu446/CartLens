@@ -19,7 +19,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # supaya modul di folder utama bisa diimpor
 import modeling  # noqa: E402
-from budget_utils import JENIS_OPTIONS, jenis_pakai, rp  # noqa: E402
+from budget_utils import JENIS_OPTIONS, default_jenis, jenis_pakai, rp  # noqa: E402
 
 KUNCI = "cl_"                      # awalan semua kunci session_state halaman ini
 MODE_AWAL = os.environ.get("CARTLENS_MODE", modeling.MODE_DEFAULT)
@@ -128,7 +128,7 @@ def klasifikasi(items, bundle, ambang) -> pd.DataFrame:
             cek = "⚠️ kurang yakin"
         else:
             cek = "✅"
-        rows.append({"item": it["nama"], "kategori": kat, "jenis": "ikut kategori",
+        rows.append({"item": it["nama"], "kategori": kat, "jenis": default_jenis(kat),
                      "harga": int(it["qty"]) * int(it["harga"]), "keyakinan": float(yakin), "cek": cek})
     return pd.DataFrame(rows, columns=["item", "kategori", "jenis", "harga", "keyakinan", "cek"])
 
@@ -226,7 +226,8 @@ def main():
             column_config={
                 "item": st.column_config.TextColumn("Item", disabled=True),
                 "kategori": st.column_config.SelectboxColumn("Kategori", options=bundle["kategori"]),
-                "jenis": st.column_config.SelectboxColumn("Jenis", options=JENIS_OPTIONS),
+                "jenis": st.column_config.SelectboxColumn("Jenis", options=JENIS_OPTIONS,
+                                                          help="Pilih kebutuhan atau keinginan."),
                 "harga": st.column_config.NumberColumn("Total (Rp)", min_value=0, step=500, format="%d"),
                 "keyakinan": st.column_config.NumberColumn("Keyakinan", disabled=True),
                 "cek": st.column_config.TextColumn("Status", disabled=True),
