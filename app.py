@@ -109,7 +109,7 @@ def show_result(items, bundle, ambang, key):
             riw = st.session_state.setdefault("riwayat", {})
             riw[key] = final[["item", "kategori", "jenis", "harga"]].assign(
                 struk=str(key)[:40], tanggal=tgl.isoformat())
-            st.success("Tersimpan. Lihat di tab “Ringkasan bulanan”. Menyimpan ulang struk yang sama menggantinya.")
+            st.success("Tersimpan. Lihat di menu **History Bulanan** atau **Insight** di sidebar. Menyimpan ulang struk yang sama menggantinya.")
     with t2:
         st.download_button(
             "Unduh hasil koreksi (CSV)",
@@ -246,69 +246,11 @@ def _get_riwayat_df():
     return semua, bulan
 
 
-def tab_manual_struk(bundle, ambang):
-    st.subheader("Struk Interaktif (Isi Manual)")
-    c1, c2 = st.columns(2)
-    with c1:
-        toko = st.text_input("Nama toko / merchant", value="Minimarket", key="man_toko")
-    with c2:
-        tgl = st.date_input("Tanggal transaksi", value=date.today(), key="man_tgl")
-
-    st.caption("Tambahkan atau edit item belanja dan harganya di tabel bawah:")
-    default_rows = pd.DataFrame([
-        {"item": "nasi goreng", "harga": 25000},
-        {"item": "es teh manis", "harga": 5000},
-        {"item": "sabun cair", "harga": 12000},
-    ])
-    edited_input = st.data_editor(
-        default_rows,
-        num_rows="dynamic",
-        use_container_width=True,
-        key="man_editor",
-        column_config={
-            "item": st.column_config.TextColumn("Nama Item", required=True),
-            "harga": st.column_config.NumberColumn("Harga (Rp)", min_value=0, step=500, format="%d"),
-        },
-    )
-
-    valid = edited_input.dropna(subset=["item"]).copy()
-    valid["item"] = valid["item"].astype(str).str.strip()
-    valid = valid[valid["item"] != ""]
-    if valid.empty:
-        st.info("Masukkan minimal 1 item untuk diprediksi dan disimpan.")
-        return
-
-    valid["harga"] = pd.to_numeric(valid["harga"], errors="coerce").fillna(0)
-    pred = modeling.predict(valid["item"].tolist(), bundle, ambang=ambang)
-    pred["harga"] = valid["harga"].values
-    pred["jenis"] = [jenis_pakai(k) for k in pred["kategori"]]
-
-    st.caption("Hasil prediksi kategori (bisa dikoreksi sebelum disimpan):")
-    final_man = st.data_editor(
-        pred[["item", "kategori", "jenis", "harga"]],
-        use_container_width=True,
-        hide_index=True,
-        key="man_pred_editor",
-        column_config={
-            "kategori": st.column_config.SelectboxColumn("kategori", options=modeling.KATEGORI),
-            "jenis": st.column_config.SelectboxColumn("jenis", options=JENIS_OPTIONS),
-            "harga": st.column_config.NumberColumn("harga", min_value=0, step=500, format="%d"),
-        },
-    )
-
-    if st.button("Simpan ke riwayat bulanan", key="save_manual_struk", type="primary"):
-        riw = st.session_state.setdefault("riwayat", {})
-        struk_label = f"{toko.strip() or 'Manual'} ({tgl.isoformat()})"
-        simpan_key = f"manual_{struk_label}_{len(riw)}"
-        riw[simpan_key] = final_man[["item", "kategori", "jenis", "harga"]].assign(
-            struk=struk_label[:40], tanggal=tgl.isoformat()
-        )
-        st.success(f"Struk **{struk_label}** tersimpan ke riwayat! Cek tab **History Bulanan** atau **Insight**.")
-def tab_history_bulanan():
-    st.subheader("History Bulanan")
+def page_history_bulanan():
+    st.title("📅 History Bulanan")
     semua, bulan = _get_riwayat_df()
     if semua.empty:
-        st.info("Belum ada transaksi tersimpan. Tambahkan struk di tab **Struk Interaktif** atau **Upload Struk**.")
+        st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
         return
 
     pilih = st.selectbox("Pilih Bulan", bulan, index=len(bulan) - 1, key="hist_bulan")
@@ -381,8 +323,8 @@ def tab_history_bulanan():
             st.rerun()
 
 
-def tab_insight():
-    st.subheader("Insight & Aturan 50/30/20")
+def page_insight():
+    st.title("💡 Insight & Aturan 50/30/20")
     with st.expander("Cara membacanya (singkat)", expanded=False):
         st.markdown(
             "- **Kebutuhan** (maks. 50% dari penghasilan), **Keinginan** (maks. 30%), **Nabung** (min. 20%).\n"
@@ -392,7 +334,7 @@ def tab_insight():
 
     semua, bulan = _get_riwayat_df()
     if semua.empty:
-        st.info("Belum ada transaksi tersimpan. Tambahkan struk di tab **Struk Interaktif** atau **Upload Struk**.")
+        st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
         return
 
     c1, c2, c3 = st.columns(3)
@@ -430,74 +372,59 @@ def tab_insight():
             st.dataframe(an, use_container_width=True)
 
 
-# ------------------------------ UI ------------------------------
-st.title("🧾 CartLens")
-st.write("Masukkan foto struk. Sistem membaca itemnya, menebak kategori, lalu menghitung kebutuhan, keinginan, dan sisa uang.")
+def page_upload_struk():
+    st.title("🧾 CartLens")
+    st.write("Masukkan foto struk. Sistem membaca itemnya, menebak kategori, lalu menghitung kebutuhan, keinginan, dan sisa uang.")
 
-st.session_state.setdefault("cfg_mode", "cadangan" if MODE_AWAL == "cadangan" else "kelas")
-st.session_state.setdefault("cfg_ambang", float(modeling.AMBANG_DEFAULT))
-st.session_state.setdefault("cfg_show_raw", False)
-
-with st.sidebar:
-    st.markdown(
-        """
-        <style>
-        [data-testid="stSidebar"] [data-testid="stPopover"] {
-            position: fixed;
-            bottom: 1rem;
-            left: 1rem;
-            z-index: 999;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-    with st.popover("⚙️", help="Pengaturan"):
-        st.caption("Pengaturan")
-        st.radio(
-            "Mode model",
-            ["cadangan", "kelas"],
-            key="cfg_mode",
-            format_func=lambda m: {
-                "cadangan": "lainnya = cadangan saat ragu",
-                "kelas": "lainnya dilatih sebagai kategori",
-            }[m],
+    with st.sidebar:
+        st.markdown(
+            """
+            <style>
+            [data-testid="stSidebar"] [data-testid="stPopover"] {
+                position: fixed;
+                bottom: 1rem;
+                left: 1rem;
+                z-index: 999;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
         )
-        st.slider(
-            "Ambang keyakinan",
-            0.1,
-            0.9,
-            step=0.05,
-            key="cfg_ambang",
-            help="Mode cadangan: di bawah ambang → dialihkan ke lainnya. Mode kelas: di bawah ambang → ⚠️.",
-        )
-        st.checkbox(
-            "🐞 Debug OCR (teks lengkap)",
-            key="cfg_show_raw",
-            help="Tampilkan semua teks hasil OCR: baris gabungan dan tiap deteksi mentah beserta confidence. Matikan kalau tidak dipakai.",
-        )
+        with st.popover("⚙️", help="Pengaturan"):
+            st.caption("Pengaturan")
+            st.radio(
+                "Mode model",
+                ["cadangan", "kelas"],
+                key="cfg_mode",
+                format_func=lambda m: {
+                    "cadangan": "lainnya = cadangan saat ragu",
+                    "kelas": "lainnya dilatih sebagai kategori",
+                }[m],
+            )
+            st.slider(
+                "Ambang keyakinan",
+                0.1,
+                0.9,
+                step=0.05,
+                key="cfg_ambang",
+                help="Mode cadangan: di bawah ambang → dialihkan ke lainnya. Mode kelas: di bawah ambang → ⚠️.",
+            )
+            st.checkbox(
+                "🐞 Debug OCR (teks lengkap)",
+                key="cfg_show_raw",
+                help="Tampilkan semua teks hasil OCR: baris gabungan dan tiap deteksi mentah beserta confidence. Matikan kalau tidak dipakai.",
+            )
 
-mode = st.session_state["cfg_mode"]
-ambang = st.session_state["cfg_ambang"]
-show_raw = st.session_state["cfg_show_raw"]
+    mode = st.session_state["cfg_mode"]
+    ambang = st.session_state["cfg_ambang"]
+    show_raw = st.session_state["cfg_show_raw"]
 
-try:
-    bundle = load_bundle(mode)
-except FileNotFoundError as e:
-    st.error(str(e))
-    st.stop()
+    try:
+        bundle = load_bundle(mode)
+    except FileNotFoundError as e:
+        st.error(str(e))
+        st.stop()
 
-tab_manual, tab_foto, tab_hist, tab_ins = st.tabs([
-    "🧾 Struk Interaktif",
-    "📷 Upload Struk",
-    "📅 History Bulanan",
-    "💡 Insight",
-])
-
-with tab_manual:
-    tab_manual_struk(bundle, ambang)
-
-with tab_foto:
     sumber = st.radio("Sumber gambar", ["Upload file", "Kamera"], horizontal=True)
     image, key = None, None
     if sumber == "Upload file":
@@ -541,8 +468,16 @@ with tab_foto:
                 st.text_area("Teks mentah OCR (untuk pengecekan)", "\n".join(lines), height=220)
             show_result(items, bundle, ambang, f"{key}_{mode}")
 
-with tab_hist:
-    tab_history_bulanan()
 
-with tab_ins:
-    tab_insight()
+# ------------------------------ UI ------------------------------
+st.session_state.setdefault("cfg_mode", "cadangan" if MODE_AWAL == "cadangan" else "kelas")
+st.session_state.setdefault("cfg_ambang", float(modeling.AMBANG_DEFAULT))
+st.session_state.setdefault("cfg_show_raw", False)
+
+pg = st.navigation([
+    st.Page(page_upload_struk, title="Upload Struk", icon="📷", default=True),
+    st.Page(page_history_bulanan, title="History Bulanan", icon="📅"),
+    st.Page(page_insight, title="Insight", icon="💡"),
+    st.Page("pages/1_CartLens_Struk.py", title="CartLens Struk", icon="🧾"),
+])
+pg.run()

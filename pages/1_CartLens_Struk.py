@@ -143,7 +143,10 @@ def muat_model(mode):
 
 
 def main():
-    st.set_page_config(page_title="CartLens Struk", page_icon="🧾", layout="wide")
+    try:
+        st.set_page_config(page_title="CartLens Struk", page_icon="🧾", layout="wide")
+    except st.errors.StreamlitAPIException:
+        pass
     st.markdown(CSS, unsafe_allow_html=True)
     st.markdown('<p class="cl-judul">🛒 CartLens</p><p class="cl-sub">Isi struk belanjamu, lalu lihat '
                 'CartLens menebak kategorinya.</p>', unsafe_allow_html=True)
@@ -245,7 +248,7 @@ def main():
                 riw = st.session_state.setdefault("riwayat", {})
                 riw[f"cartlens_{no}"] = final[["item", "kategori", "jenis", "harga"]].assign(
                     struk=f"CartLens #{no:04d}", tanggal=st.session_state[KUNCI + "tanggal"].isoformat())
-                st.success("Tersimpan! Buka halaman utama (menu kiri) → tab “Ringkasan bulanan”.")
+                st.success("Tersimpan! Buka menu **History Bulanan** atau **Insight** di sidebar.")
         with s2:
             if st.button("🆕 Struk baru", key=KUNCI + "baru"):
                 st.session_state[KUNCI + "keranjang"] = []
