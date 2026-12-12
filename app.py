@@ -279,15 +279,39 @@ def tab_ringkasan():
 st.title("🧾 CartLens")
 st.write("Masukkan foto struk. Sistem membaca itemnya, menebak kategori, lalu menghitung kebutuhan, keinginan, dan sisa uang.")
 
+st.session_state.setdefault("cfg_mode", "cadangan" if MODE_AWAL == "cadangan" else "kelas")
+st.session_state.setdefault("cfg_ambang", float(modeling.AMBANG_DEFAULT))
+st.session_state.setdefault("cfg_show_raw", False)
+
 with st.sidebar:
-    st.header("Pengaturan")
-    mode = st.radio("Mode model", ["cadangan", "kelas"], index=0 if MODE_AWAL == "cadangan" else 1,
-                    format_func=lambda m: {"cadangan": "lainnya = cadangan saat ragu",
-                                           "kelas": "lainnya dilatih sebagai kategori"}[m])
-    ambang = st.slider("Ambang keyakinan", 0.1, 0.9, float(modeling.AMBANG_DEFAULT), 0.05,
-                       help="Mode cadangan: di bawah ambang → dialihkan ke lainnya. Mode kelas: di bawah ambang → ⚠️.")
-    show_raw = st.checkbox("🐞 Debug OCR (teks lengkap)", value=False,
-                           help="Tampilkan semua teks hasil OCR: baris gabungan dan tiap deteksi mentah beserta confidence. Matikan kalau tidak dipakai.")
+    with st.popover("⚙️", help="Pengaturan"):
+        st.caption("Pengaturan")
+        st.radio(
+            "Mode model",
+            ["cadangan", "kelas"],
+            key="cfg_mode",
+            format_func=lambda m: {
+                "cadangan": "lainnya = cadangan saat ragu",
+                "kelas": "lainnya dilatih sebagai kategori",
+            }[m],
+        )
+        st.slider(
+            "Ambang keyakinan",
+            0.1,
+            0.9,
+            step=0.05,
+            key="cfg_ambang",
+            help="Mode cadangan: di bawah ambang → dialihkan ke lainnya. Mode kelas: di bawah ambang → ⚠️.",
+        )
+        st.checkbox(
+            "🐞 Debug OCR (teks lengkap)",
+            key="cfg_show_raw",
+            help="Tampilkan semua teks hasil OCR: baris gabungan dan tiap deteksi mentah beserta confidence. Matikan kalau tidak dipakai.",
+        )
+
+mode = st.session_state["cfg_mode"]
+ambang = st.session_state["cfg_ambang"]
+show_raw = st.session_state["cfg_show_raw"]
 
 try:
     bundle = load_bundle(mode)
