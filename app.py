@@ -155,6 +155,46 @@ def _tampil_budget_kating(data, penghasilan):
     st.caption("Metode ini menghitung per kategori (belanja = keinginan), tanpa pilihan jenis per item.")
 
 
+def _tampil_pola_kebiasaan(data_bulan, bulan_label):
+    st.subheader("Deteksi Pola Kebiasaan (Frekuensi vs. Nominal)")
+    if data_bulan.empty:
+        st.info(f"Belum ada data item untuk bulan {bulan_label}.")
+        return
+    df = data_bulan.copy()
+    df["item_norm"] = df["item"].astype(str).str.strip().str.lower()
+    df = df[df["item_norm"] != ""]
+    if df.empty:
+        st.info(f"Belum ada data item untuk bulan {bulan_label}.")
+        return
+    pola = (
+        df.groupby("item_norm", as_index=False)
+        .agg(
+            item=("item", "first"),
+            kategori=("kategori", "first"),
+            frekuensi=("item_norm", "count"),
+            total_akumulasi=("harga", "sum"),
+            rata_nominal=("harga", "mean"),
+        )
+        .sort_values(["frekuensi", "total_akumulasi"], ascending=[False, False])
+        .reset_index(drop=True)
+    )
+    top = pola.iloc[0]
+    if top["frekuensi"] >= 2:
+        st.warning(
+            f"Kebiasaan paling sering di **{bulan_label}**: **{top['item']}** "
+            f"({int(top['frekuensi'])}x transaksi) dengan total akumulasi **{rp(top['total_akumulasi'])}** "
+            f"(rata-rata {rp(top['rata_nominal'])}/item)."
+        )
+    else:
+        st.info(f"Belum ada item berulang di bulan {bulan_label} (frekuensi tertinggi masih 1x).")
+
+    tampil = pola.head(10)[["item", "kategori", "frekuensi", "rata_nominal", "total_akumulasi"]].copy()
+    tampil["rata_nominal"] = tampil["rata_nominal"].round(0).astype(int)
+    tampil["total_akumulasi"] = tampil["total_akumulasi"].round(0).astype(int)
+    tampil.columns = ["Item", "Kategori", "Frekuensi", "Rata-rata Nominal (Rp)", "Total Akumulasi (Rp)"]
+    st.dataframe(tampil, use_container_width=True, hide_index=True)
+
+
 def tab_ringkasan():
     st.subheader("Ringkasan bulanan (aturan 50/30/20)")
     with st.expander("Cara membacanya (singkat)", expanded=False):
@@ -204,6 +244,8 @@ def tab_ringkasan():
         _tampil_budget_item(data_bulan, penghasilan)
     else:
         _tampil_budget_kating(data_bulan, penghasilan)
+
+    _tampil_pola_kebiasaan(data_bulan, pilih)
 
     st.subheader("Transaksi tidak biasa")
     n_valid = int((semua["harga"] > 0).sum())
