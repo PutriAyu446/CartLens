@@ -188,56 +188,226 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
     else:
         st.info(f"Belum ada item berulang di bulan {bulan_label} (frekuensi tertinggi masih 1x).")
 
-    tampil = pola.head(10)[["item", "kategori", "frekuensi", "rata_nominal", "total_akumulasi"]].copy()
+    med_frek = max(2.0, float(pola["frekuensi"].median()))
+    med_nom = float(pola["rata_nominal"].median())
+
+    def _klasifikasi_pola(row):
+        sering = row["frekuensi"] >= med_frek
+        besar = row["rata_nominal"] >= med_nom
+        if sering and besar:
+            return "Sering & Besar"
+        if sering and not besar:
+            return "Sering tapi Kecil"
+        if not sering and besar:
+            return "Jarang tapi Besar"
+        return "Jarang & Kecil"
+
+    pola["pola"] = pola.apply(_klasifikasi_pola, axis=1)
+
+    try:
+        import altair as alt
+        scatter = (
+            alt.Chart(pola)
+            .mark_circle(size=90)
+            .encode(
+                x=alt.X("frekuensi:Q", title="Frekuensi Pembelian (x)"),
+                y=alt.Y("rata_nominal:Q", title="Rata-rata Nominal (Rp)"),
+                color=alt.Color("pola:N", title="Pola Kebiasaan"),
+                tooltip=[
+                    "item",
+                    "kategori",
+                    "pola",
+                    "frekuensi",
+                    alt.Tooltip("rata_nominal:Q", format=",.0f", title="Rata-rata (Rp)"),
+                    alt.Tooltip("total_akumulasi:Q", format=",.0f", title="Total (Rp)"),
+                ],
+            )
+            .properties(height=280)
+        )
+        st.altair_chart(scatter, use_container_width=True)
+    except Exception:  # noqa: BLE001
+        st.scatter_chart(pola, x="frekuensi", y="rata_nominal", color="pola")
+
+    tampil = pola.head(10)[["item", "kategori", "pola", "frekuensi", "rata_nominal", "total_akumulasi"]].copy()
     tampil["rata_nominal"] = tampil["rata_nominal"].round(0).astype(int)
     tampil["total_akumulasi"] = tampil["total_akumulasi"].round(0).astype(int)
-    tampil.columns = ["Item", "Kategori", "Frekuensi", "Rata-rata Nominal (Rp)", "Total Akumulasi (Rp)"]
+    tampil.columns = ["Item", "Kategori", "Pola", "Frekuensi", "Rata-rata Nominal (Rp)", "Total Akumulasi (Rp)"]
     st.dataframe(tampil, use_container_width=True, hide_index=True)
 
 
-def tab_ringkasan():
-    st.subheader("Ringkasan bulanan (aturan 50/30/20)")
+def _get_riwayat_df():
+    riw = st.session_state.get("riwayat", {})
+    if not riw:
+        return pd.DataFrame(), []
+    semua = pd.concat(riw.values(), ignore_index=True)
+    semua["tanggal"] = semua["tanggal"].fillna(date.today().isoformat()).astype(str)
+    semua["harga"] = pd.to_numeric(semua["harga"], errors="coerce").fillna(0)
+    bulan = sorted(semua["tanggal"].str[:7].unique())
+    return semua, bulan
+
+
+def tab_manual_struk(bundle, ambang):
+    st.subheader("Struk Interaktif (Isi Manual)")
+    c1, c2 = st.columns(2)
+    with c1:
+        toko = st.text_input("Nama toko / merchant", value="Minimarket", key="man_toko")
+    with c2:
+        tgl = st.date_input("Tanggal transaksi", value=date.today(), key="man_tgl")
+
+    st.caption("Tambahkan atau edit item belanja dan harganya di tabel bawah:")
+    default_rows = pd.DataFrame([
+        {"item": "nasi goreng", "harga": 25000},
+        {"item": "es teh manis", "harga": 5000},
+        {"item": "sabun cair", "harga": 12000},
+    ])
+    edited_input = st.data_editor(
+        default_rows,
+        num_rows="dynamic",
+        use_container_width=True,
+        key="man_editor",
+        column_config={
+            "item": st.column_config.TextColumn("Nama Item", required=True),
+            "harga": st.column_config.NumberColumn("Harga (Rp)", min_value=0, step=500, format="%d"),
+        },
+    )
+
+    valid = edited_input.dropna(subset=["item"]).copy()
+    valid["item"] = valid["item"].astype(str).str.strip()
+    valid = valid[valid["item"] != ""]
+    if valid.empty:
+        st.info("Masukkan minimal 1 item untuk diprediksi dan disimpan.")
+        return
+
+    valid["harga"] = pd.to_numeric(valid["harga"], errors="coerce").fillna(0)
+    pred = modeling.predict(valid["item"].tolist(), bundle, ambang=ambang)
+    pred["harga"] = valid["harga"].values
+    pred["jenis"] = [jenis_pakai(k) for k in pred["kategori"]]
+
+    st.caption("Hasil prediksi kategori (bisa dikoreksi sebelum disimpan):")
+    final_man = st.data_editor(
+        pred[["item", "kategori", "jenis", "harga"]],
+        use_container_width=True,
+        hide_index=True,
+        key="man_pred_editor",
+        column_config={
+            "kategori": st.column_config.SelectboxColumn("kategori", options=modeling.KATEGORI),
+            "jenis": st.column_config.SelectboxColumn("jenis", options=JENIS_OPTIONS),
+            "harga": st.column_config.NumberColumn("harga", min_value=0, step=500, format="%d"),
+        },
+    )
+
+    if st.button("Simpan ke riwayat bulanan", key="save_manual_struk", type="primary"):
+        riw = st.session_state.setdefault("riwayat", {})
+        struk_label = f"{toko.strip() or 'Manual'} ({tgl.isoformat()})"
+        simpan_key = f"manual_{struk_label}_{len(riw)}"
+        riw[simpan_key] = final_man[["item", "kategori", "jenis", "harga"]].assign(
+            struk=struk_label[:40], tanggal=tgl.isoformat()
+        )
+        st.success(f"Struk **{struk_label}** tersimpan ke riwayat! Cek tab **History Bulanan** atau **Insight**.")
+def tab_history_bulanan():
+    st.subheader("History Bulanan")
+    semua, bulan = _get_riwayat_df()
+    if semua.empty:
+        st.info("Belum ada transaksi tersimpan. Tambahkan struk di tab **Struk Interaktif** atau **Upload Struk**.")
+        return
+
+    pilih = st.selectbox("Pilih Bulan", bulan, index=len(bulan) - 1, key="hist_bulan")
+    data_bulan = semua[semua["tanggal"].str.startswith(pilih)].copy()
+    if data_bulan.empty:
+        st.info(f"Tidak ada data untuk bulan {pilih}.")
+        return
+
+    total_keluar = float(data_bulan["harga"].sum())
+    jml_item = len(data_bulan)
+    rata_item = total_keluar / jml_item if jml_item else 0.0
+    kat_sum = (
+        data_bulan.groupby("kategori", as_index=False)["harga"]
+        .sum()
+        .sort_values("harga", ascending=False)
+        .reset_index(drop=True)
+    )
+    top_kat = kat_sum.iloc[0]["kategori"] if not kat_sum.empty else "-"
+    top_kat_val = float(kat_sum.iloc[0]["harga"]) if not kat_sum.empty else 0.0
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Total Pengeluaran", rp(total_keluar))
+    m2.metric("Jumlah Item", f"{jml_item} item")
+    m3.metric("Rata-rata / Item", rp(rata_item))
+    m4.metric("Kategori Terbesar", top_kat, rp(top_kat_val), delta_color="off")
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.caption("Proporsi Pengeluaran per Kategori (Pie Chart)")
+        try:
+            import altair as alt
+            pie = (
+                alt.Chart(kat_sum)
+                .mark_arc(innerRadius=35)
+                .encode(
+                    theta=alt.Theta(field="harga", type="quantitative"),
+                    color=alt.Color(field="kategori", type="nominal", legend=alt.Legend(title="Kategori")),
+                    tooltip=["kategori", alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)")],
+                )
+                .properties(height=280)
+            )
+            st.altair_chart(pie, use_container_width=True)
+        except Exception:  # noqa: BLE001
+            st.dataframe(kat_sum, use_container_width=True, hide_index=True)
+    with c2:
+        st.caption("Total Pengeluaran per Kategori (Bar Chart)")
+        st.bar_chart(kat_sum.set_index("kategori")["harga"])
+
+    st.divider()
+    st.caption("Drill-down Rincian Item per Kategori")
+    kat_opts = ["Semua kategori"] + kat_sum["kategori"].tolist()
+    pilih_kat = st.selectbox("Pilih kategori untuk melihat rincian item", kat_opts, key="hist_kat_filter")
+    detail = data_bulan if pilih_kat == "Semua kategori" else data_bulan[data_bulan["kategori"] == pilih_kat]
+    tampil = detail[["tanggal", "struk", "item", "kategori", "jenis", "harga"]].copy()
+    tampil["harga"] = tampil["harga"].astype(int)
+    st.dataframe(tampil, use_container_width=True, hide_index=True)
+
+    d1, d2 = st.columns(2)
+    with d1:
+        st.download_button(
+            "Unduh riwayat (CSV)",
+            semua.to_csv(index=False).encode("utf-8"),
+            file_name="riwayat_pengeluaran.csv",
+            mime="text/csv",
+            key="dl_hist_csv",
+        )
+    with d2:
+        if st.button("Kosongkan riwayat", key="btn_clear_hist"):
+            st.session_state["riwayat"] = {}
+            st.rerun()
+
+
+def tab_insight():
+    st.subheader("Insight & Aturan 50/30/20")
     with st.expander("Cara membacanya (singkat)", expanded=False):
         st.markdown(
             "- **Kebutuhan** (maks. 50% dari penghasilan), **Keinginan** (maks. 30%), **Nabung** (min. 20%).\n"
             "- Persentase dihitung dari **penghasilan**, bukan dari total pengeluaran.\n"
-            "- Ini patokan umum, bukan aturan pasti. Kalau jenis item menurutmu salah, ubah di tabel koreksi sebelum disimpan.")
+            "- Ini patokan umum, bukan aturan pasti. Kalau jenis item menurutmu salah, ubah di tabel koreksi sebelum disimpan."
+        )
 
-    up = st.file_uploader("Muat riwayat dari CSV (opsional)", type="csv", key="up_riwayat")
-    if up is not None and up.name not in st.session_state.setdefault("riwayat_dimuat", []):
-        try:
-            d = pd.read_csv(up)
-            if {"item", "kategori", "jenis", "harga"} <= set(d.columns):
-                if "struk" not in d:
-                    d["struk"] = "dimuat"
-                if "tanggal" not in d:
-                    d["tanggal"] = date.today().isoformat()
-                st.session_state.setdefault("riwayat", {})[f"dimuat_{up.name}"] = \
-                    d[["item", "kategori", "jenis", "harga", "struk", "tanggal"]]
-                st.session_state["riwayat_dimuat"].append(up.name)
-            else:
-                st.error("Kolom CSV harus: item, kategori, jenis, harga (struk dan tanggal opsional).")
-        except Exception as e:  # noqa: BLE001
-            st.error(f"CSV tidak bisa dibaca: {e}")
-
-    riw = st.session_state.get("riwayat", {})
-    if not riw:
-        st.info("Belum ada struk yang disimpan. Proses satu struk di tab “Foto struk”, "
-                "lalu klik “Simpan ke ringkasan bulanan”.")
+    semua, bulan = _get_riwayat_df()
+    if semua.empty:
+        st.info("Belum ada transaksi tersimpan. Tambahkan struk di tab **Struk Interaktif** atau **Upload Struk**.")
         return
-    semua = pd.concat(riw.values(), ignore_index=True)
-    semua["tanggal"] = semua["tanggal"].fillna(date.today().isoformat()).astype(str)
-    semua["harga"] = pd.to_numeric(semua["harga"], errors="coerce").fillna(0)
 
-    bulan = sorted(semua["tanggal"].str[:7].unique())
     c1, c2, c3 = st.columns(3)
     with c1:
-        pilih = st.selectbox("Bulan", bulan, index=len(bulan) - 1)
+        pilih = st.selectbox("Bulan", bulan, index=len(bulan) - 1, key="ins_bulan")
     with c2:
-        penghasilan = st.number_input("Penghasilan bulanan (Rp)", min_value=0, step=100000, key="penghasilan",
-                                      help="Uang yang kamu terima per bulan. Dasar persentase.")
+        penghasilan = st.number_input(
+            "Penghasilan bulanan (Rp)",
+            min_value=0,
+            step=100000,
+            key="penghasilan",
+            help="Uang yang kamu terima per bulan. Dasar persentase.",
+        )
     with c3:
-        metode = st.radio("Metode hitung", ["Per item (disarankan)", "Per kategori (modul kakak kelas)"])
+        metode = st.radio("Metode hitung", ["Per item (disarankan)", "Per kategori (modul kakak kelas)"], key="ins_metode")
     data_bulan = semua[semua["tanggal"].str.startswith(pilih)]
 
     if metode.startswith("Per item"):
@@ -258,21 +428,6 @@ def tab_ringkasan():
         else:
             st.warning(f"{len(an)} item bernominal jauh di atas biasanya. Periksa apakah benar.")
             st.dataframe(an, use_container_width=True)
-
-    st.caption("Rincian item yang tersimpan (semua bulan)")
-    tampil = semua.copy()
-    tampil["harga"] = tampil["harga"].astype(int)
-    st.dataframe(tampil[["tanggal", "struk", "item", "kategori", "jenis", "harga"]], use_container_width=True)
-    d1, d2 = st.columns(2)
-    with d1:
-        st.download_button("Unduh riwayat (CSV)", tampil.to_csv(index=False).encode("utf-8"),
-                           file_name="riwayat_pengeluaran.csv", mime="text/csv",
-                           help="Riwayat hilang kalau halaman dimuat ulang. Unduh dulu, muat lagi lewat tombol di atas.")
-    with d2:
-        if st.button("Kosongkan riwayat"):
-            st.session_state["riwayat"] = {}
-            st.session_state["riwayat_dimuat"] = []
-            st.rerun()
 
 
 # ------------------------------ UI ------------------------------
@@ -319,7 +474,15 @@ except FileNotFoundError as e:
     st.error(str(e))
     st.stop()
 
-tab_foto, tab_ring = st.tabs(["📷 Foto struk", "📊 Ringkasan bulanan"])
+tab_manual, tab_foto, tab_hist, tab_ins = st.tabs([
+    "🧾 Struk Interaktif",
+    "📷 Upload Struk",
+    "📅 History Bulanan",
+    "💡 Insight",
+])
+
+with tab_manual:
+    tab_manual_struk(bundle, ambang)
 
 with tab_foto:
     sumber = st.radio("Sumber gambar", ["Upload file", "Kamera"], horizontal=True)
@@ -365,5 +528,8 @@ with tab_foto:
                 st.text_area("Teks mentah OCR (untuk pengecekan)", "\n".join(lines), height=220)
             show_result(items, bundle, ambang, f"{key}_{mode}")
 
-with tab_ring:
-    tab_ringkasan()
+with tab_hist:
+    tab_history_bulanan()
+
+with tab_ins:
+    tab_insight()
