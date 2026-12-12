@@ -439,6 +439,19 @@ st.session_state.setdefault("cfg_ambang", float(modeling.AMBANG_DEFAULT))
 st.session_state.setdefault("cfg_show_raw", False)
 
 with st.sidebar:
+    st.markdown(
+        """
+        <style>
+        [data-testid="stSidebar"] [data-testid="stPopover"] {
+            position: fixed;
+            bottom: 1rem;
+            left: 1rem;
+            z-index: 999;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     with st.popover("⚙️", help="Pengaturan"):
         st.caption("Pengaturan")
         st.radio(
