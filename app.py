@@ -256,7 +256,7 @@ except FileNotFoundError as e:
 tab_foto, tab_ring = st.tabs(["📷 Foto struk", "📊 Ringkasan bulanan"])
 
 with tab_foto:
-    sumber = st.radio("Sumber gambar", ["Upload file", "Kamera", "Contoh struk"], horizontal=True)
+    sumber = st.radio("Sumber gambar", ["Upload file", "Kamera"], horizontal=True)
     image, key = None, None
     if sumber == "Upload file":
         up = st.file_uploader("Pilih foto struk", type=["png", "jpg", "jpeg", "webp"])
@@ -266,14 +266,6 @@ with tab_foto:
         cam = st.camera_input("Foto struk")
         if cam:
             image, key = Image.open(cam), f"cam_{cam.size}_{hash(cam.getvalue())}"
-    else:
-        files = sorted(f for f in os.listdir("samples")
-                       if f.lower().endswith((".png", ".jpg", ".jpeg"))) if os.path.isdir("samples") else []
-        if files:
-            pilih = st.selectbox("Pilih contoh", files)
-            image, key = Image.open(os.path.join("samples", pilih)), f"sample_{pilih}"
-        else:
-            st.info("Belum ada contoh. Taruh foto struk di folder 'samples'.")
 
     if image is not None:
         col_img, col_res = st.columns([1, 2])
