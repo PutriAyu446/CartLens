@@ -384,7 +384,20 @@ def page_upload_struk():
                 position: fixed;
                 bottom: 1rem;
                 left: 1rem;
+                width: fit-content !important;
                 z-index: 999;
+            }
+            [data-testid="stSidebar"] [data-testid="stPopover"] > div {
+                width: fit-content !important;
+            }
+            [data-testid="stSidebar"] [data-testid="stPopover"] button {
+                width: auto !important;
+                min-width: 0 !important;
+                padding: 0.35rem 0.55rem !important;
+                border-radius: 0.5rem !important;
+            }
+            [data-testid="stSidebar"] [data-testid="stPopover"] button svg {
+                display: none !important;
             }
             </style>
             """,
