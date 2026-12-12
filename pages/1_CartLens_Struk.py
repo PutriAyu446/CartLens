@@ -151,12 +151,41 @@ def main():
     st.markdown('<p class="cl-judul">🛒 CartLens</p><p class="cl-sub">Isi struk belanjamu, lalu lihat '
                 'CartLens menebak kategorinya.</p>', unsafe_allow_html=True)
 
+    st.session_state.setdefault("cfg_mode", "cadangan" if MODE_AWAL == "cadangan" else "kelas")
+    st.session_state.setdefault("cfg_ambang", float(modeling.AMBANG_DEFAULT))
+
     with st.sidebar:
-        st.header("Pengaturan")
-        mode = st.radio("Mode model", ["cadangan", "kelas"], index=0 if MODE_AWAL == "cadangan" else 1,
-                        key=KUNCI + "mode", format_func=lambda m: {"cadangan": "lainnya = cadangan saat ragu",
-                                                                  "kelas": "lainnya dilatih sebagai kategori"}[m])
-        ambang = st.slider("Ambang keyakinan", 0.1, 0.9, float(modeling.AMBANG_DEFAULT), 0.05, key=KUNCI + "ambang")
+        st.markdown(
+            """
+            <style>
+            [data-testid="stSidebar"] [data-testid="stPopover"] {
+                position: fixed;
+                bottom: 1rem;
+                left: 1rem;
+                z-index: 999;
+            }
+            [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stPopover"] {
+                display: none;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+        with st.popover("⚙️", help="Pengaturan"):
+            st.caption("Pengaturan")
+            st.radio(
+                "Mode model",
+                ["cadangan", "kelas"],
+                key="cfg_mode",
+                format_func=lambda m: {
+                    "cadangan": "lainnya = cadangan saat ragu",
+                    "kelas": "lainnya dilatih sebagai kategori",
+                }[m],
+            )
+            st.slider("Ambang keyakinan", 0.1, 0.9, step=0.05, key="cfg_ambang")
+
+    mode = st.session_state["cfg_mode"]
+    ambang = st.session_state["cfg_ambang"]
     try:
         bundle = muat_model(mode)
     except FileNotFoundError as e:
