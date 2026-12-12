@@ -474,10 +474,27 @@ st.session_state.setdefault("cfg_mode", "cadangan" if MODE_AWAL == "cadangan" el
 st.session_state.setdefault("cfg_ambang", float(modeling.AMBANG_DEFAULT))
 st.session_state.setdefault("cfg_show_raw", False)
 
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    html, body, [class*="css"], [data-testid="stSidebar"] * {
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+    }
+    [data-testid="stSidebarNav"] a span {
+        font-size: 0.95rem !important;
+        font-weight: 500 !important;
+        letter-spacing: 0.01em;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 pg = st.navigation([
-    st.Page(page_upload_struk, title="Upload Struk", icon="📷", default=True),
-    st.Page(page_history_bulanan, title="History Bulanan", icon="📅"),
+    st.Page("pages/1_CartLens_Struk.py", title="CartLens Struk", icon="🧾", default=True),
+    st.Page(page_upload_struk, title="Upload Struk", icon="📷"),
     st.Page(page_insight, title="Insight", icon="💡"),
-    st.Page("pages/1_CartLens_Struk.py", title="CartLens Struk", icon="🧾"),
+    st.Page(page_history_bulanan, title="History Bulanan", icon="📅"),
 ])
 pg.run()
