@@ -160,15 +160,3 @@ def _parse_block(lines):
             # gaya: nama di satu baris, baris berikutnya hanya angka harga
             items.append({"item": name, "harga": nxt_price})
     return items
-
-
-def parse_manual_text(text: str):
-    """Mode ketik manual: satu baris = satu item, harga di akhir boleh ditulis."""
-    items = []
-    for raw in text.splitlines():
-        raw = raw.strip()
-        if not raw:
-            continue
-        name = clean_name(raw) or raw.lower()
-        items.append({"item": name, "harga": last_price(raw) or 0})
-    return items

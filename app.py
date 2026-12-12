@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 import modeling
 from budget_utils import BATAS, JENIS_OPTIONS, hitung_ringkasan, lengkapi_tabel, rp
 from insight_utils import budget_kating, cari_anomali
-from receipt_utils import footer_start, group_lines, normalize_lines, parse_items, parse_manual_text
+from receipt_utils import footer_start, group_lines, normalize_lines, parse_items
 
 st.set_page_config(page_title="CartLens", page_icon="🧾", layout="wide")
 KOLOM = ["item", "kategori", "jenis", "harga", "keyakinan", "cek"]
@@ -182,7 +182,7 @@ def tab_ringkasan():
 
     riw = st.session_state.get("riwayat", {})
     if not riw:
-        st.info("Belum ada struk yang disimpan. Proses satu struk di tab “Foto struk” atau “Ketik manual”, "
+        st.info("Belum ada struk yang disimpan. Proses satu struk di tab “Foto struk”, "
                 "lalu klik “Simpan ke ringkasan bulanan”.")
         return
     semua = pd.concat(riw.values(), ignore_index=True)
@@ -253,7 +253,7 @@ except FileNotFoundError as e:
     st.error(str(e))
     st.stop()
 
-tab_foto, tab_manual, tab_ring = st.tabs(["📷 Foto struk", "⌨️ Ketik manual", "📊 Ringkasan bulanan"])
+tab_foto, tab_ring = st.tabs(["📷 Foto struk", "📊 Ringkasan bulanan"])
 
 with tab_foto:
     sumber = st.radio("Sumber gambar", ["Upload file", "Kamera", "Contoh struk"], horizontal=True)
@@ -306,16 +306,6 @@ with tab_foto:
             elif not items:
                 st.text_area("Teks mentah OCR (untuk pengecekan)", "\n".join(lines), height=220)
             show_result(items, bundle, ambang, f"{key}_{mode}")
-
-with tab_manual:
-    st.write("Satu baris satu item. Harga di akhir boleh ditulis (contoh: `es teh manis 5.000`).")
-    teks = st.text_area("Daftar item", "nasi goreng 25.000\nes teh manis 5.000\nsabun cair 12.000", height=150)
-    if st.button("Prediksi", key="btn_manual"):
-        st.session_state["manual_items"] = parse_manual_text(teks)
-        st.session_state["manual_n"] = st.session_state.get("manual_n", 0) + 1
-    if "manual_items" in st.session_state:
-        show_result(st.session_state["manual_items"], bundle, ambang,
-                    f"manual_{st.session_state['manual_n']}_{mode}")
 
 with tab_ring:
     tab_ringkasan()
