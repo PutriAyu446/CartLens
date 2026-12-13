@@ -78,7 +78,20 @@ def show_result(items, bundle, ambang, key):
     df_src = st.session_state[base_key].copy()
     rows_edited = []
     del_idx = None
-    kat_opts = list(bundle["kategori"])
+    KATEGORI_LABEL = {
+        "makanan_minuman": "Makanan & Minuman",
+        "transportasi": "Transportasi",
+        "tagihan": "Tagihan",
+        "hiburan": "Hiburan",
+        "perawatan_diri": "Perawatan Diri (Skincare)",
+        "kesehatan": "Kesehatan",
+        "elektronik_gadget": "Elektronik & Gadget",
+        "rumah_tangga": "Rumah Tangga",
+        "lainnya": "Lainnya",
+    }
+    kat_opts = [k for k in KATEGORI_LABEL if k in bundle["kategori"]] + [
+        k for k in bundle["kategori"] if k not in KATEGORI_LABEL
+    ]
 
     for idx, row in df_src.iterrows():
         with st.container(border=True):
@@ -97,7 +110,13 @@ def show_result(items, bundle, ambang, key):
             with c_kat:
                 cur_kat = str(row.get("kategori", kat_opts[0]))
                 kat_idx = kat_opts.index(cur_kat) if cur_kat in kat_opts else 0
-                kat_val = st.selectbox("Kategori", options=kat_opts, index=kat_idx, key=f"kt_{key}_{idx}")
+                kat_val = st.selectbox(
+                    "Kategori",
+                    options=kat_opts,
+                    index=kat_idx,
+                    format_func=lambda k: KATEGORI_LABEL.get(k, k),
+                    key=f"kt_{key}_{idx}",
+                )
             with c_jen:
                 cur_jen = str(row.get("jenis", JENIS_OPTIONS[0]))
                 jen_idx = JENIS_OPTIONS.index(cur_jen) if cur_jen in JENIS_OPTIONS else 0
