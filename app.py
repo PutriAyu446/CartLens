@@ -182,7 +182,7 @@ def _tampil_budget_item(data, penghasilan):
         cols = st.columns(3)
         info = [("Kebutuhan", r["kebutuhan"], r["persen"]["kebutuhan"], f"batas {BATAS['kebutuhan']}%", BATAS["kebutuhan"]),
                 ("Keinginan", r["keinginan"], r["persen"]["keinginan"], f"batas {BATAS['keinginan']}%", BATAS["keinginan"]),
-                ("Sisa uang", max(r["sisa"], 0), r["persen"]["nabung"], f"target min. {BATAS['nabung']}%", BATAS["nabung"])]
+                ("Tabungan (Sisa uang)", max(r["sisa"], 0), r["persen"]["nabung"], f"target min. {BATAS['nabung']}%", BATAS["nabung"])]
         for col, (nama, nilai, pct, ket, batas) in zip(cols, info):
             with col:
                 st.metric(nama, rp(nilai), f"{pct:.0f}% dari penghasilan ({ket})", delta_color="off")
@@ -190,7 +190,7 @@ def _tampil_budget_item(data, penghasilan):
         st.caption("“Sisa uang” = penghasilan dikurangi pengeluaran yang tercatat. Angkanya baru mendekati tabungan "
                    "sungguhan kalau semua pengeluaran bulan itu sudah tersimpan.")
     st.bar_chart(pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
-                            "Belum ditentukan": r["belum"], "Sisa uang": max(r["sisa"], 0)}))
+                            "Tabungan (Sisa uang)": max(r["sisa"], 0)}))
 
 
 def _tampil_budget_kating(data, penghasilan):
