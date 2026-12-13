@@ -310,6 +310,22 @@ def page_history_bulanan():
     if semua.empty:
         st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
         return
+    #untuk format lebelnya lebih rapi    
+    kategori_label = {
+        "makanan_minuman": "Makanan & Minuman",
+        "transportasi": "Transportasi",
+        "tagihan": "Tagihan",
+        "hiburan": "Hiburan",
+        "perawatan_diri": "Perawatan Diri (Skincare)",
+        "kesehatan": "Kesehatan",
+        "elektronik_gadget": "Elektronik & Gadget",
+        "rumah_tangga": "Rumah Tangga",
+        "lainnya": "Lainnya",
+    }
+
+    def _fmt_kat(kat: str) -> str:
+        k = str(kat).strip()
+        return kategori_label.get(k, k.replace("_", " ").title())
 
     pilih = st.selectbox("Pilih Bulan", bulan, index=len(bulan) - 1, key="hist_bulan")
     data_bulan = semua[semua["tanggal"].str.startswith(pilih)].copy()
@@ -317,11 +333,13 @@ def page_history_bulanan():
         st.info(f"Tidak ada data untuk bulan {pilih}.")
         return
     
+    data_bulan["kategori_label"] = data_bulan["kategori"].apply(_fmt_kat)
+
     total_keluar = float(data_bulan["harga"].sum())
     jml_item = len(data_bulan)
     rata_item = total_keluar / jml_item if jml_item else 0.0
     kat_sum = (
-        data_bulan.groupby("kategori", as_index=False)["harga"]
+        data_bulan.groupby(["kategori", "kategori_label"], as_index=False)["harga"]
         .sum()
         .sort_values("harga", ascending=False)
         .reset_index(drop=True)
@@ -359,25 +377,54 @@ def page_history_bulanan():
                 .mark_arc(innerRadius=35)
                 .encode(
                     theta=alt.Theta(field="harga", type="quantitative"),
-                    color=alt.Color(field="kategori", type="nominal", legend=alt.Legend(title="Kategori")),
-                    tooltip=["kategori", alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)")],
+                    color=alt.Color(field="kategori_label", type="nominal", legend=alt.Legend(title="Kategori", labelLimit=0)),
+                    tooltip=["kategori_label:N", alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)")],
                 )
-                .properties(height=280)
+                .properties(height=290)
             )
             st.altair_chart(pie, use_container_width=True)
         except Exception:  # noqa: BLE001
-            st.dataframe(kat_sum, use_container_width=True, hide_index=True)
+            st.dataframe(kat_sum[["kategori_label", "harga"]], use_container_width=True, hide_index=True)
     with c2:
         st.caption("Total Pengeluaran per Kategori (Bar Chart)")
-        st.bar_chart(kat_sum.set_index("kategori")["harga"])
+        try:
+            import altair as alt
+            bar = (
+                alt.Chart(kat_sum)
+                .mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6, size=48)
+                .encode(
+                    x=alt.X(
+                        "kategori_label:N",
+                        sort="-y",
+                        title="Kategori",
+                        axis=alt.Axis(labelAngle=0, labelLimit=0),
+                    ),
+                    y=alt.Y("harga:Q", title="Total (Rp)"),
+                    color=alt.Color("kategori_label:N", legend=None),
+                    tooltip=[
+                        alt.Tooltip("kategori_label:N", title="Kategori"),
+                        alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)"),
+                    ],
+                )
+                .properties(height=290)
+            )
+            st.altair_chart(bar, use_container_width=True)
+        except Exception:  # noqa: BLE001
+            st.bar_chart(kat_sum.set_index("kategori_label")["harga"])
 
     st.divider()
     st.caption("Drill-down Rincian Item per Kategori")
     kat_opts = ["Semua kategori"] + kat_sum["kategori"].tolist()
-    pilih_kat = st.selectbox("Pilih kategori untuk melihat rincian item", kat_opts, key="hist_kat_filter")
+    pilih_kat = st.selectbox(
+        "Pilih kategori untuk melihat rincian item",
+        kat_opts,
+        format_func=lambda k: k if k == "Semua kategori" else _fmt_kat(k),
+        key="hist_kat_filter",
+    )
     detail = data_bulan if pilih_kat == "Semua kategori" else data_bulan[data_bulan["kategori"] == pilih_kat]
-    tampil = detail[["tanggal", "struk", "item", "kategori", "jenis", "harga"]].copy()
+    tampil = detail[["tanggal", "struk", "item", "kategori_label", "jenis", "harga"]].copy()
     tampil["harga"] = tampil["harga"].astype(int)
+    tampil.columns = ["Tanggal", "Struk", "Item", "Kategori", "Jenis", "Harga (Rp)"]
     st.dataframe(tampil, use_container_width=True, hide_index=True)
 
     d1, d2 = st.columns(2)
