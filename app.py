@@ -392,7 +392,7 @@ def page_insight():
         st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
         return
 
-    c1, c2, c3 = st.columns(3)
+    c1, c2 = st.columns(2)
     with c1:
         pilih = st.selectbox("Bulan", bulan, index=len(bulan) - 1, key="ins_bulan")
     with c2:
@@ -403,14 +403,9 @@ def page_insight():
             key="penghasilan",
             help="Uang yang kamu terima per bulan. Dasar persentase.",
         )
-    with c3:
-        metode = st.radio("Metode hitung", ["Per item (disarankan)", "Per kategori (modul kakak kelas)"], key="ins_metode")
     data_bulan = semua[semua["tanggal"].str.startswith(pilih)]
 
-    if metode.startswith("Per item"):
-        _tampil_budget_item(data_bulan, penghasilan)
-    else:
-        _tampil_budget_kating(data_bulan, penghasilan)
+    _tampil_budget_item(data_bulan, penghasilan)
 
     _tampil_pola_kebiasaan(data_bulan, pilih)
 
