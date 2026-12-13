@@ -344,7 +344,7 @@ def page_history_bulanan():
         .sort_values("harga", ascending=False)
         .reset_index(drop=True)
     )
-    top_kat = kat_sum.iloc[0]["kategori"] if not kat_sum.empty else "-"
+    top_kat = kat_sum.iloc[0]["kategori_label"] if not kat_sum.empty else "-"
     top_kat_val = float(kat_sum.iloc[0]["harga"]) if not kat_sum.empty else 0.0
     
     # CSS agar nilai metrik kategori terbesar tidak terpotong "..." dan otomatis wrap
