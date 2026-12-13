@@ -347,13 +347,16 @@ def page_history_bulanan():
     top_kat = kat_sum.iloc[0]["kategori_label"] if not kat_sum.empty else "-"
     top_kat_val = float(kat_sum.iloc[0]["harga"]) if not kat_sum.empty else 0.0
     
-    # CSS agar nilai metrik kategori terbesar tidak terpotong "..." dan otomatis wrap
+    # Agar semua nama kategori (termasuk yang panjang) tampil utuh dan turun baris otomatis
     st.markdown(
         """
         <style>
-        [data-testid="stMetricValue"] {
-            font-size: 1.65rem !important;
+        [data-testid="stMetricValue"],
+        [data-testid="stMetricValue"] > div {
+            font-size: 1.45rem !important;
             white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
             overflow-wrap: break-word !important;
             line-height: 1.25 !important;
         }
@@ -361,7 +364,7 @@ def page_history_bulanan():
         """,
         unsafe_allow_html=True,
     )
-    m1, m2, m3, m4 = st.columns([1, 0.85, 1, 1.35])
+    m1, m2, m3, m4 = st.columns([1, 0.8, 1, 1.5])
     m1.metric("Total Pengeluaran", rp(total_keluar))
     m2.metric("Jumlah Item", f"{jml_item} item")
     m3.metric("Rata-rata / Item", rp(rata_item))
