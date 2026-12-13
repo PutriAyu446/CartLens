@@ -316,7 +316,7 @@ def page_history_bulanan():
     if data_bulan.empty:
         st.info(f"Tidak ada data untuk bulan {pilih}.")
         return
-
+    
     total_keluar = float(data_bulan["harga"].sum())
     jml_item = len(data_bulan)
     rata_item = total_keluar / jml_item if jml_item else 0.0
@@ -328,8 +328,22 @@ def page_history_bulanan():
     )
     top_kat = kat_sum.iloc[0]["kategori"] if not kat_sum.empty else "-"
     top_kat_val = float(kat_sum.iloc[0]["harga"]) if not kat_sum.empty else 0.0
-
-    m1, m2, m3, m4 = st.columns(4)
+    
+    # CSS agar nilai metrik kategori terbesar tidak terpotong "..." dan otomatis wrap
+    st.markdown(
+        """
+        <style>
+        [data-testid="stMetricValue"] {
+            font-size: 1.65rem !important;
+            white-space: normal !important;
+            overflow-wrap: break-word !important;
+            line-height: 1.25 !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    m1, m2, m3, m4 = st.columns([1, 0.85, 1, 1.35])
     m1.metric("Total Pengeluaran", rp(total_keluar))
     m2.metric("Jumlah Item", f"{jml_item} item")
     m3.metric("Rata-rata / Item", rp(rata_item))
