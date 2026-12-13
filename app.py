@@ -264,7 +264,11 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
             alt.Chart(pola)
             .mark_circle(size=90)
             .encode(
-                x=alt.X("frekuensi:Q", title="Frekuensi Pembelian (x)"),
+                x=alt.X(
+                    "frekuensi:Q",
+                    title="Frekuensi Pembelian (x)",
+                    axis=alt.Axis(tickMinStep=1, format="d"),
+                ),
                 y=alt.Y("rata_nominal:Q", title="Rata-rata Nominal (Rp)"),
                 color=alt.Color("pola:N", title="Pola Kebiasaan"),
                 tooltip=[
