@@ -491,8 +491,317 @@ def page_insight():
 
 
 def page_upload_struk():
-    st.title("🧾 CartLens")
-    st.write("Unggah struk belanjamu")
+    st.markdown(
+        """
+        <style>
+        /* Header Upload Struk */
+        .cl-upload-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            padding: 1.25rem 1.75rem;
+            margin-bottom: 1.25rem;
+            background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
+            border: 1px solid #e2ecfb;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.05);
+        }
+        .cl-upload-header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            flex: 1;
+            min-width: 0;
+        }
+        .cl-upload-icon-box {
+            flex-shrink: 0;
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cl-upload-title {
+            font-family: 'Syne', sans-serif !important;
+            font-size: clamp(1.45rem, 2.5vw, 2rem);
+            font-weight: 800;
+            line-height: 1.2;
+            color: #0f172a;
+            margin: 0 0 0.35rem 0;
+        }
+        .cl-upload-title span {
+            color: #2563eb;
+        }
+        .cl-upload-desc {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.92rem;
+            color: #64748b;
+            margin: 0;
+            line-height: 1.5;
+        }
+        .cl-upload-header-right {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @media (max-width: 768px) {
+            .cl-upload-header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1.1rem 1.2rem;
+            }
+            .cl-upload-header-right {
+                display: none;
+            }
+        }
+
+        /* Card utama & tab */
+        .cl-section-title {
+            font-family: 'Syne', sans-serif !important;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 0.75rem 0;
+        }
+        .cl-info-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            color: #64748b;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.6rem 0.9rem;
+            margin-top: 0.75rem;
+        }
+        .cl-cam-prompt {
+            text-align: center;
+            padding: 0.85rem 1rem 0.4rem 1rem;
+            background: #f0f6ff;
+            border-radius: 14px 14px 0 0;
+            border: 1px solid #dbeafe;
+            border-bottom: none;
+        }
+        .cl-cam-prompt-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 0.98rem;
+            color: #0f172a;
+            margin: 0;
+        }
+        .cl-cam-prompt-sub {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            color: #64748b;
+            margin: 0.15rem 0 0 0;
+        }
+
+        /* Tab pill buttons */
+        div[data-testid="stHorizontalBlock"]:has(button[kind="primary"]),
+        div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"]) {
+            gap: 0.6rem !important;
+        }
+        button[kind="primary"] {
+            background-color: #eff6ff !important;
+            color: #2563eb !important;
+            border: 1.5px solid #bfdbfe !important;
+            border-radius: 999px !important;
+            font-family: 'Poppins', sans-serif !important;
+            font-weight: 600 !important;
+            font-size: 0.88rem !important;
+            padding: 0.4rem 1.1rem !important;
+            box-shadow: none !important;
+            transition: all 0.2s ease !important;
+        }
+        button[kind="primary"]:hover,
+        button[kind="primary"]:focus,
+        button[kind="primary"]:active {
+            background-color: #dbeafe !important;
+            color: #1d4ed8 !important;
+            border-color: #93c5fd !important;
+            box-shadow: none !important;
+        }
+        button[kind="secondary"] {
+            background-color: #f1f5f9 !important;
+            color: #475569 !important;
+            border: 1.5px solid transparent !important;
+            border-radius: 999px !important;
+            font-family: 'Poppins', sans-serif !important;
+            font-weight: 500 !important;
+            font-size: 0.88rem !important;
+            padding: 0.4rem 1.1rem !important;
+            box-shadow: none !important;
+            transition: all 0.2s ease !important;
+        }
+        button[kind="secondary"]:hover,
+        button[kind="secondary"]:focus,
+        button[kind="secondary"]:active {
+            background-color: #e2e8f0 !important;
+            color: #1e293b !important;
+            border-color: #cbd5e1 !important;
+            box-shadow: none !important;
+        }
+
+        /* Styling File Uploader Dropzone - Vertical Centered */
+        [data-testid="stFileUploaderDropzone"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            min-height: 200px !important;
+            border: 2px dashed #93c5fd !important;
+            border-radius: 18px !important;
+            background-color: #f8fbff !important;
+            padding: 2rem 1.5rem !important;
+            gap: 0.75rem !important;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        [data-testid="stFileUploaderDropzone"]:hover {
+            border-color: #2563eb !important;
+            background-color: #eff6ff !important;
+        }
+        [data-testid="stFileUploaderDropzoneInstructions"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            margin: 0 !important;
+            gap: 0.4rem !important;
+        }
+        [data-testid="stFileUploaderDropzoneInstructions"] svg {
+            width: 56px !important;
+            height: 56px !important;
+            color: #2563eb !important;
+            fill: #2563eb !important;
+            margin: 0 auto 0.25rem auto !important;
+        }
+        [data-testid="stFileUploaderDropzoneInstructions"] > div {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+        }
+        [data-testid="stFileUploaderDropzoneInstructions"] span:first-child {
+            font-size: 0 !important;
+            line-height: 0 !important;
+        }
+        [data-testid="stFileUploaderDropzoneInstructions"] span:first-child::after {
+            content: "Drag & drop struk di sini";
+            font-family: 'Poppins', sans-serif !important;
+            font-size: 1rem !important;
+            font-weight: 600 !important;
+            color: #0f172a !important;
+            line-height: 1.4 !important;
+            display: block;
+        }
+        [data-testid="stFileUploaderDropzoneInstructions"] small {
+            font-size: 0 !important;
+            line-height: 0 !important;
+        }
+        [data-testid="stFileUploaderDropzoneInstructions"] small::after {
+            content: "atau klik untuk memilih file";
+            font-family: 'Poppins', sans-serif !important;
+            font-size: 0.85rem !important;
+            font-weight: 400 !important;
+            color: #64748b !important;
+            line-height: 1.4 !important;
+            display: block;
+            margin-top: 0.15rem;
+        }
+        [data-testid="stFileUploaderDropzone"] button {
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 999px !important;
+            padding: 0.55rem 1.5rem !important;
+            margin-top: 0.35rem !important;
+            font-size: 0 !important;
+            line-height: 0 !important;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25) !important;
+            transition: background-color 0.2s ease, transform 0.1s ease !important;
+        }
+        [data-testid="stFileUploaderDropzone"] button::after {
+            content: "↑  Pilih File";
+            font-family: 'Poppins', sans-serif !important;
+            font-size: 0.9rem !important;
+            font-weight: 500 !important;
+            color: #ffffff !important;
+            line-height: 1.4 !important;
+        }
+        [data-testid="stFileUploaderDropzone"] button:hover {
+            background-color: #1d4ed8 !important;
+        }
+
+        /* Styling Camera Input */
+        [data-testid="stCameraInput"] > div {
+            border-radius: 0 0 14px 14px !important;
+            border: 1px solid #dbeafe !important;
+            border-top: none !important;
+            background-color: #f0f6ff !important;
+            padding: 0.75rem !important;
+        }
+        [data-testid="stCameraInput"] button {
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 999px !important;
+            font-family: 'Poppins', sans-serif !important;
+            font-weight: 500 !important;
+        }
+        [data-testid="stCameraInput"] button:hover {
+            background-color: #1d4ed8 !important;
+        }
+        </style>
+
+        <div class="cl-upload-header">
+            <div class="cl-upload-header-left">
+                <div class="cl-upload-icon-box">
+                    <svg width="68" height="68" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 20V14C12 12.8954 12.8954 12 14 12H20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M52 12H58C59.1046 12 60 12.8954 60 14V20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M12 52V58C12 59.1046 12.8954 60 14 60H20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M52 60H58C59.1046 60 60 59.1046 60 58V52" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                        <rect x="22" y="18" width="28" height="36" rx="4" fill="#3B82F6"/>
+                        <rect x="27" y="25" width="18" height="3" rx="1.5" fill="#DBEAFE"/>
+                        <rect x="27" y="32" width="14" height="3" rx="1.5" fill="#DBEAFE"/>
+                        <rect x="27" y="39" width="16" height="3" rx="1.5" fill="#DBEAFE"/>
+                        <rect x="27" y="46" width="10" height="3" rx="1.5" fill="#93C5FD"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="cl-upload-title">Upload Struk <span>Belanjamu</span></h1>
+                    <p class="cl-upload-desc">Yuk, unggah struk belanja untuk melihat ringkasan pengeluaranmu dengan lebih mudah!</p>
+                </div>
+            </div>
+            <div class="cl-upload-header-right">
+                <svg width="132" height="96" viewBox="0 0 132 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="30" y="8" width="66" height="80" rx="6" transform="rotate(5 30 8)" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+                    <text x="41" y="26" transform="rotate(5 41 26)" fill="#334155" font-family="Poppins, sans-serif" font-size="7.5" font-weight="700" letter-spacing="0.5">SUPERMARKET</text>
+                    <rect x="38" y="34" width="30" height="3.5" rx="1.75" transform="rotate(5 38 34)" fill="#CBD5E1"/>
+                    <rect x="76" y="37" width="12" height="3.5" rx="1.75" transform="rotate(5 76 37)" fill="#CBD5E1"/>
+                    <rect x="37" y="43" width="24" height="3.5" rx="1.75" transform="rotate(5 37 43)" fill="#CBD5E1"/>
+                    <rect x="75" y="46" width="12" height="3.5" rx="1.75" transform="rotate(5 75 46)" fill="#CBD5E1"/>
+                    <rect x="36" y="52" width="28" height="3.5" rx="1.75" transform="rotate(5 36 52)" fill="#CBD5E1"/>
+                    <rect x="74" y="55" width="12" height="3.5" rx="1.75" transform="rotate(5 74 55)" fill="#CBD5E1"/>
+                    <rect x="35" y="61" width="20" height="3.5" rx="1.75" transform="rotate(5 35 61)" fill="#94A3B8"/>
+                    <rect x="73" y="64" width="12" height="3.5" rx="1.75" transform="rotate(5 73 64)" fill="#94A3B8"/>
+                    <path d="M18 22V14C18 12.8954 18.8954 12 20 12H28" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M18 72V80C18 81.1046 18.8954 82 20 82H28" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M100 82H108C109.105 82 110 81.1046 110 80V72" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M114 26L121 20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M117 34L126 33" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M115 42L123 46" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     with st.sidebar:
         st.markdown(
@@ -556,17 +865,83 @@ def page_upload_struk():
         st.error(str(e))
         st.stop()
 
+    st.session_state.setdefault("upload_tab", "upload")
+
     with st.container(border=True):
-        sumber = st.radio("Sumber gambar", ["Upload file", "Kamera"], horizontal=True)
+        st.markdown('<p class="cl-section-title">Pilih Foto Struk</p>', unsafe_allow_html=True)
+
+        tab_col1, tab_col2, _ = st.columns([1.35, 1.2, 4.5])
+        with tab_col1:
+            if st.button(
+                "☁️ Upload File",
+                key="tab_btn_upload",
+                type="primary" if st.session_state["upload_tab"] == "upload" else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["upload_tab"] = "upload"
+                st.rerun()
+        with tab_col2:
+            if st.button(
+                "📷 Kamera",
+                key="tab_btn_kamera",
+                type="primary" if st.session_state["upload_tab"] == "kamera" else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["upload_tab"] = "kamera"
+                st.rerun()
+
         image, key = None, None
-        if sumber == "Upload file":
-            up = st.file_uploader("Pilih foto struk", type=["png", "jpg", "jpeg", "webp"])
-            if up:
-                image, key = Image.open(up), f"up_{up.name}_{up.size}"
-        elif sumber == "Kamera":
-            cam = st.camera_input("Foto struk")
-            if cam:
-                image, key = Image.open(cam), f"cam_{cam.size}_{hash(cam.getvalue())}"
+        max_bytes = 20 * 1024 * 1024
+
+        if st.session_state["upload_tab"] == "upload":
+            up = st.file_uploader(
+                "Drag & drop struk di sini atau klik untuk memilih file",
+                type=["png", "jpg", "jpeg", "webp"],
+                key="struk_file_uploader",
+                label_visibility="collapsed",
+            )
+            st.markdown(
+                '<div class="cl-info-bar">ℹ️ <span>Format yang didukung: <b>PNG, JPG, WEBP</b> • Ukuran maksimal: <b>20MB</b></span></div>',
+                unsafe_allow_html=True,
+            )
+            if up is not None:
+                ext = up.name.rsplit(".", 1)[-1].lower() if "." in up.name else ""
+                if ext not in {"png", "jpg", "jpeg", "webp"}:
+                    st.error("Format file tidak didukung. Gunakan PNG, JPG, JPEG, atau WEBP.")
+                elif up.size > max_bytes:
+                    st.error(f"Ukuran file ({up.size / (1024 * 1024):.1f} MB) melebihi batas maksimal 20MB.")
+                else:
+                    try:
+                        image = Image.open(up)
+                        key = f"up_{up.name}_{up.size}"
+                    except Exception:
+                        st.error("File gambar tidak dapat dibaca. Pastikan file tidak rusak.")
+
+        elif st.session_state["upload_tab"] == "kamera":
+            st.markdown(
+                """
+                <div class="cl-cam-prompt">
+                    <p class="cl-cam-prompt-title">Arahkan kamera ke struk belanja</p>
+                    <p class="cl-cam-prompt-sub">Pastikan seluruh struk terlihat dengan jelas</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            cam = st.camera_input(
+                "Foto struk",
+                key="struk_camera_input",
+                label_visibility="collapsed",
+            )
+            st.markdown(
+                '<div class="cl-info-bar">ℹ️ <span>Pastikan pencahayaan cukup dan gambar tidak blur untuk hasil terbaik.</span></div>',
+                unsafe_allow_html=True,
+            )
+            if cam is not None:
+                try:
+                    image = Image.open(cam)
+                    key = f"cam_{cam.size}_{hash(cam.getvalue())}"
+                except Exception:
+                    st.error("Hasil foto kamera tidak dapat dibaca. Silakan ambil ulang.")
 
     if image is not None:
         st.divider()
