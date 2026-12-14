@@ -447,12 +447,11 @@ def page_history_bulanan():
 
 
 def page_insight():
-    st.title("💡 Insight & Aturan 50/30/20")
+    st.title("💡 Insight Keuangan & Pola Belanja")
     with st.expander("Cara membacanya (singkat)", expanded=False):
         st.markdown(
             "- **Kebutuhan** (maks. 50% dari penghasilan), **Keinginan** (maks. 30%), **Nabung** (min. 20%).\n"
-            "- Persentase dihitung dari **penghasilan**, bukan dari total pengeluaran.\n"
-            "- Ini patokan umum, bukan aturan pasti. Kalau jenis item menurutmu salah, ubah di tabel koreksi sebelum disimpan."
+            "- Persentase dihitung dari **penghasilan**, bukan dari total pengeluaran."
         )
 
     semua, bulan = _get_riwayat_df()
