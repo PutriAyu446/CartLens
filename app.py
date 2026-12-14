@@ -304,11 +304,18 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
     except Exception:  # noqa: BLE001
         st.scatter_chart(pola, x="frekuensi", y="rata_nominal", color="pola")
 
-    tampil = pola.head(10)[["item", "kategori", "pola", "frekuensi", "rata_nominal", "total_akumulasi"]].copy()
-    tampil["rata_nominal"] = tampil["rata_nominal"].round(0).astype(int)
-    tampil["total_akumulasi"] = tampil["total_akumulasi"].round(0).astype(int)
-    tampil.columns = ["Item", "Kategori", "Pola", "Frekuensi", "Rata-rata Nominal (Rp)", "Total Akumulasi (Rp)"]
-    st.dataframe(tampil, use_container_width=True, hide_index=True)
+    for _, r in pola.head(10).iterrows():
+        with st.container(border=True):
+            c_nama, c_frek, c_rata, c_tot = st.columns([2.2, 0.8, 1.2, 1.2], vertical_alignment="center")
+            with c_nama:
+                st.markdown(f"**{r['item']}**")
+                st.caption(f"{r['kategori']} · {r['pola']}")
+            with c_frek:
+                st.metric("Frekuensi", f"{int(r['frekuensi'])}x")
+            with c_rata:
+                st.metric("Rata-rata", rp(r["rata_nominal"]))
+            with c_tot:
+                st.metric("Total", rp(r["total_akumulasi"]))
 
 
 def _get_riwayat_df():
