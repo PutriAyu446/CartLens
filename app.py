@@ -17,6 +17,17 @@ st.set_page_config(page_title="CartLens", page_icon="🧾", layout="wide")
 from supabase_utils import clear_riwayat, load_riwayat, save_struk
 KOLOM = ["item", "kategori", "jenis", "harga", "keyakinan", "cek"]
 MODE_AWAL = os.environ.get("CARTLENS_MODE", modeling.MODE_DEFAULT)
+KATEGORI_LABEL = {
+    "makanan_minuman": "Makanan & Minuman",
+    "transportasi": "Transportasi",
+    "tagihan": "Tagihan",
+    "hiburan": "Hiburan",
+    "perawatan_diri": "Perawatan Diri (Skincare)",
+    "kesehatan": "Kesehatan",
+    "elektronik_gadget": "Elektronik & Gadget",
+    "rumah_tangga": "Rumah Tangga",
+    "lainnya": "Lainnya",
+}
 
 
 class _Prediktor:
@@ -262,6 +273,7 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
             return "Jarang tapi Besar"
         return "Jarang & Kecil"
 
+    pola["kategori"] = pola["kategori"].map(lambda k: KATEGORI_LABEL.get(k, k))
     pola["pola"] = pola.apply(_klasifikasi_pola, axis=1)
 
     try:
