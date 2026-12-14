@@ -120,7 +120,13 @@ def show_result(items, bundle, ambang, key):
             with c_jen:
                 cur_jen = str(row.get("jenis", JENIS_OPTIONS[0]))
                 jen_idx = JENIS_OPTIONS.index(cur_jen) if cur_jen in JENIS_OPTIONS else 0
-                jen_val = st.selectbox("Jenis", options=JENIS_OPTIONS, index=jen_idx, key=f"jn_{key}_{idx}")
+                jen_val = st.selectbox(
+                    "Jenis",
+                    options=JENIS_OPTIONS,
+                    index=jen_idx,
+                    format_func=lambda j: j.capitalize(),
+                    key=f"jn_{key}_{idx}",
+                )
 
         rows_edited.append({
             "item": nama_val,
@@ -731,6 +737,9 @@ def page_upload_struk():
             font-weight: 500 !important;
             color: #ffffff !important;
             line-height: 1.4 !important;
+        }
+        [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileUploaderFile"]) > button {
+            display: none !important;
         }
         [data-testid="stFileUploaderDropzone"] button:hover {
             background-color: #1d4ed8 !important;
