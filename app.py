@@ -72,8 +72,8 @@ def show_result(items, bundle, ambang, key):
     base_key = f"df_{key}"
     if base_key not in st.session_state:
         st.session_state[base_key] = classify(items, bundle, ambang) if items else pd.DataFrame(columns=KOLOM)
-    st.subheader("Hasil (bisa kamu koreksi)")
-    st.caption("Ubah nama, kategori, jenis (kebutuhan/keinginan), atau harga di tiap kartu item.")
+    st.subheader("Hasil Pemindaian dan Klasifikasi Kategori")
+    st.caption("Kategori dan jenis dapat dikoreksi jika perlu. Item bisa ditambah atau dihapus.")
 
     df_src = st.session_state[base_key].copy()
     rows_edited = []
