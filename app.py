@@ -311,11 +311,14 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
                 st.markdown(f"**{r['item']}**")
                 st.caption(f"{r['kategori']} · {r['pola']}")
             with c_frek:
-                st.metric("Frekuensi", f"{int(r['frekuensi'])}x")
+                st.caption("Frekuensi")
+                st.markdown(f"**{int(r['frekuensi'])}x**")
             with c_rata:
-                st.metric("Rata-rata", rp(r["rata_nominal"]))
+                st.caption("Rata-rata")
+                st.markdown(f"**{rp(r['rata_nominal'])}**")
             with c_tot:
-                st.metric("Total", rp(r["total_akumulasi"]))
+                st.caption("Total")
+                st.markdown(f"**{rp(r['total_akumulasi'])}**")
 
 
 def _get_riwayat_df():
