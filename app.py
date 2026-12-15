@@ -833,58 +833,6 @@ def page_upload_struk():
         unsafe_allow_html=True,
     )
 
-    with st.sidebar:
-        st.markdown(
-            """
-            <style>
-            [data-testid="stSidebar"] [data-testid="stPopover"] {
-                position: fixed;
-                bottom: 1rem;
-                left: 1rem;
-                width: fit-content !important;
-                z-index: 999;
-            }
-            [data-testid="stSidebar"] [data-testid="stPopover"] > div {
-                width: fit-content !important;
-            }
-            [data-testid="stSidebar"] [data-testid="stPopover"] button {
-                width: auto !important;
-                min-width: 0 !important;
-                padding: 0.35rem 0.55rem !important;
-                border-radius: 0.5rem !important;
-            }
-            [data-testid="stSidebar"] [data-testid="stPopover"] button svg {
-                display: none !important;
-            }
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
-        with st.popover("⚙️", help="Pengaturan"):
-            st.caption("Pengaturan")
-            st.radio(
-                "Mode model",
-                ["cadangan", "kelas"],
-                key="cfg_mode",
-                format_func=lambda m: {
-                    "cadangan": "lainnya = cadangan saat ragu",
-                    "kelas": "lainnya dilatih sebagai kategori",
-                }[m],
-            )
-            st.slider(
-                "Ambang keyakinan",
-                0.1,
-                0.9,
-                step=0.05,
-                key="cfg_ambang",
-                help="Mode cadangan: di bawah ambang → dialihkan ke lainnya. Mode kelas: di bawah ambang → ⚠️.",
-            )
-            st.checkbox(
-                "🐞 Debug OCR (teks lengkap)",
-                key="cfg_show_raw",
-                help="Tampilkan semua teks hasil OCR: baris gabungan dan tiap deteksi mentah beserta confidence. Matikan kalau tidak dipakai.",
-            )
-
     mode = st.session_state["cfg_mode"]
     ambang = st.session_state["cfg_ambang"]
     show_raw = st.session_state["cfg_show_raw"]
@@ -1034,10 +982,54 @@ st.markdown(
         font-weight: 500 !important;
         letter-spacing: 0.01em;
     }
+    .st-key-settings_popover {
+        position: fixed;
+        bottom: 1rem;
+        left: 1rem;
+        width: fit-content !important;
+        z-index: 999999;
+    }
+    .st-key-settings_popover > div {
+        width: fit-content !important;
+    }
+    .st-key-settings_popover button {
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 0.35rem 0.55rem !important;
+        border-radius: 0.5rem !important;
+    }
+    .st-key-settings_popover button svg {
+        display: none !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+with st.popover("⚙️", help="Pengaturan", key="settings_popover"):
+    st.caption("Pengaturan")
+    st.radio(
+        "Mode model",
+        ["cadangan", "kelas"],
+        key="cfg_mode",
+        format_func=lambda m: {
+            "cadangan": "lainnya = cadangan saat ragu",
+            "kelas": "lainnya dilatih sebagai kategori",
+        }[m],
+    )
+    st.slider(
+        "Ambang keyakinan",
+        0.1,
+        0.9,
+        step=0.05,
+        key="cfg_ambang",
+        help="Mode cadangan: di bawah ambang → dialihkan ke lainnya. Mode kelas: di bawah ambang → ⚠️.",
+    )
+    st.checkbox(
+        "🐞 Debug OCR (teks lengkap)",
+        key="cfg_show_raw",
+        help="Tampilkan semua teks hasil OCR: baris gabungan dan tiap deteksi mentah beserta confidence. Matikan kalau tidak dipakai.",
+    )
 
 pg = st.navigation([
     st.Page("pages/1_CartLens_Struk.py", title="CartLens Struk", icon="🧾", default=True),
