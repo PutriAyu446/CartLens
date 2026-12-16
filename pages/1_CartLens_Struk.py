@@ -8,6 +8,7 @@ Cara pasang: taruh file ini di folder `pages/` di samping app.py. Streamlit otom
 di menu kiri. Tidak perlu mengubah app.py.
 Butuh modul repo: modeling.py, budget_utils.py (dan data/labeled_9kat_final.csv untuk melatih model).
 """
+import base64
 import html
 import os
 import sys
@@ -80,27 +81,36 @@ CSS = """
 .st-key-cl_paket_akhir_pekan button:hover{background:#F3E5F5 !important;border-color:#8E24AA !important;color:#6A1B9A !important}
 .st-key-cl_paket_tagihan button:hover{background:#FFFDE7 !important;border-color:#FBC02D !important;color:#F57F17 !important}
 .st-key-cl_paket_belanja_online button:hover{background:#FCE4EC !important;border-color:#D81B60 !important;color:#AD1457 !important}
-.cl-struk{background:#fffdf7;color:#2b2b2b;font-family:'Courier New',ui-monospace,monospace;font-size:14px;
-  line-height:1.45;padding:18px 20px 30px;max-width:430px;margin:6px auto;border-radius:6px 6px 0 0;
-  box-shadow:0 8px 22px rgba(0,0,0,.18);position:relative;border-top:6px solid #ff8fab}
-.cl-logo{text-align:center;font-size:26px;font-weight:800;letter-spacing:2px;color:#d6336c}
+.cl-struk{background:#fffdf7;color:#2b2b2b;font-family:'Courier New',ui-monospace,monospace;font-size:12.5px;
+  line-height:1.4;padding:14px 16px 24px;max-width:320px;margin:0 auto;border-radius:5px 5px 0 0;
+  box-shadow:0 8px 22px rgba(0,0,0,.2);position:relative;border-top:5px solid #ff8fab}
+.cl-logo{text-align:center;font-size:21px;font-weight:800;letter-spacing:1.5px;color:#d6336c}
 .cl-tag{text-align:center;font-size:12px;color:#777;margin-bottom:6px}
 .cl-garis{border:none;border-top:2px dashed #b9b4a6;margin:8px 0}
 .cl-meta{display:flex;justify-content:space-between;font-size:12px;color:#555}
 .cl-baris{display:flex;justify-content:space-between;gap:10px}
 .cl-nama{font-weight:700;word-break:break-word}
 .cl-detail{font-size:12px;color:#777}
-.cl-total{font-size:18px;font-weight:800}
+.cl-total{font-size:15px;font-weight:800}
 .cl-pil{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;margin-top:2px;color:#333}
-.cl-barcode{height:34px;margin:10px auto 2px;width:70%;
+.cl-barcode{height:28px;margin:8px auto 2px;width:70%;
   background:repeating-linear-gradient(90deg,#2b2b2b 0 2px,transparent 2px 4px,#2b2b2b 4px 5px,transparent 5px 9px,#2b2b2b 9px 12px,transparent 12px 14px)}
 .cl-no{text-align:center;font-size:11px;color:#777;letter-spacing:3px}
-.cl-pesan{text-align:center;margin-top:8px;font-size:13px}
-.cl-cap{position:absolute;right:14px;top:70px;transform:rotate(-12deg);border:3px solid #2f9e44;color:#2f9e44;
-  font-weight:800;font-size:13px;padding:2px 8px;border-radius:6px;opacity:.85}
-.cl-kosong{text-align:center;color:#999;padding:26px 0}
+.cl-pesan{text-align:center;margin-top:8px;font-size:12px}
+.cl-cap{position:absolute;right:14px;top:62px;transform:rotate(-12deg);border:3px solid #2f9e44;color:#2f9e44;
+  font-weight:800;font-size:12px;padding:2px 8px;border-radius:6px;opacity:.85}
+.cl-kosong{text-align:center;color:#999;padding:18px 0}
+.cl-mat{background-size:100% 100%;background-repeat:no-repeat;background-position:center;padding:72px 44px 76px;max-width:440px;margin:0 auto;border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
 </style>
 """
+
+
+_MAT_PATH = Path(__file__).resolve().parents[1] / "assets" / "gingham_receipt_mat.jpg"
+
+
+@st.cache_data
+def _mat_uri(mtime: float) -> str:
+    return "data:image/jpeg;base64," + base64.b64encode(_MAT_PATH.read_bytes()).decode("ascii")
 
 
 def _zigzag(gigi: int = 22) -> str:
@@ -140,12 +150,12 @@ def struk_html(items, no, tanggal, kategori=None, selesai=False) -> str:
         isi = "".join(baris)
     cap = '<div class="cl-cap">TERANALISIS ✓</div>' if selesai and items else ""
     n = sum(int(i["qty"]) for i in items)
-    return (
+    struk = (
         f'<div class="cl-struk" style="clip-path:{_zigzag()}">{cap}'
         '<div class="cl-logo">🛒 CartLens</div><div class="cl-tag">buat struk secara interaktif</div>'
         '<hr class="cl-garis">'
         f'<div class="cl-meta"><span>No. {no:04d}</span><span>{html.escape(str(tanggal))}</span></div>'
-        '<div class="cl-meta"><span>Kasir: Lens-chan</span><span>Meja: demo</span></div>'
+        '<div class="cl-meta"><span>Kasir: Caren Cat-Lens</span><span>Meja: 15</span></div>'
         f'<hr class="cl-garis">{isi}<hr class="cl-garis">'
         f'<div class="cl-baris"><span>{len(items)} jenis · {n} pcs</span></div>'
         f'<div class="cl-baris cl-total"><span>TOTAL</span><span>{rp(total)}</span></div>'
@@ -153,6 +163,10 @@ def struk_html(items, no, tanggal, kategori=None, selesai=False) -> str:
         f'<div class="cl-no">{no:07d}</div>'
         f'<div class="cl-pesan">{PESAN[(no + len(items)) % len(PESAN)]}</div></div>'
     )
+    if _MAT_PATH.exists():
+        mat = _mat_uri(_MAT_PATH.stat().st_mtime)
+        return f'<div class="cl-mat" style="background-image:url(\'{mat}\')">{struk}</div>'
+    return struk
 
 
 def klasifikasi(items, bundle, ambang) -> pd.DataFrame:
