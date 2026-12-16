@@ -1577,6 +1577,25 @@ st.markdown(
     [data-testid="stMainBlockContainer"] {
         padding-top: 2.2rem !important;
     }
+    [data-baseweb="input"],
+    [data-baseweb="base-input"],
+    [data-baseweb="input"] input,
+    [data-baseweb="base-input"] input,
+    [data-testid="stNumberInputStepUp"],
+    [data-testid="stNumberInputStepDown"],
+    button[kind="secondary"],
+    button[kind="secondaryFormSubmit"] {
+        background-color: #ffffff !important;
+    }
+    [data-baseweb="input"] {
+        border: 1px solid rgba(100, 44, 51, 0.2) !important;
+    }
+    [data-testid="stForm"] {
+        background-color: #ffffff !important;
+        border: 1px solid rgba(100, 44, 51, 0.22) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 14px rgba(100, 44, 51, 0.05) !important;
+    }
     [data-testid="stAppViewContainer"] {
         background-color: #fbf7e8;
         color: #642c33;
@@ -1638,7 +1657,7 @@ st.markdown(
         min-width: 0 !important;
         padding: 0.35rem 0.55rem !important;
         border-radius: 0.5rem !important;
-        background-color: #fbf7e8 !important;
+        background-color: #ffffff !important;
         color: #642c33 !important;
         border: 1px solid #9f6569 !important;
     }
