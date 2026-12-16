@@ -1553,6 +1553,11 @@ if "riwayat_synced" not in st.session_state:
     st.session_state.setdefault("riwayat", {}).update(load_riwayat())
     st.session_state["riwayat_synced"] = True
 
+import base64
+
+_sidebar_logo_path = os.path.join(os.path.dirname(__file__), "assets", "cartlens_pixel_lace_light.png")
+_sidebar_logo_b64 = base64.b64encode(open(_sidebar_logo_path, "rb").read()).decode("ascii") if os.path.exists(_sidebar_logo_path) else ""
+
 st.markdown(
     """
     <style>
@@ -1609,7 +1614,8 @@ st.markdown(
     }
     [data-testid="stSidebarNav"] a {
         border-radius: 10px;
-        margin: 2px 8px;
+        margin: 6px 14px;
+        padding: 0.52rem 1.15rem;
         transition: background 0.15s ease;
     }
     [data-testid="stSidebarNav"] a:hover {
@@ -1664,8 +1670,16 @@ st.markdown(
     .st-key-settings_popover button svg {
         display: none !important;
     }
+    [data-testid="stSidebarNav"]::before {
+        content: "";
+        display: block;
+        height: 44px;
+        margin: 0.9rem 1.1rem 1.35rem;
+        background: url("data:image/png;base64,__SIDEBAR_LOGO_B64__") center center / contain no-repeat;
+        image-rendering: pixelated;
+    }
     </style>
-    """,
+    """.replace("__SIDEBAR_LOGO_B64__", _sidebar_logo_b64),
     unsafe_allow_html=True,
 )
 
