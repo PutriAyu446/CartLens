@@ -440,70 +440,8 @@ def page_history_bulanan():
     # Agar semua nama kategori (termasuk yang panjang) tampil utuh dan turun baris otomatis
     st.markdown(
         """
-        <style>
-        .cl-hist-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1.5rem;
-            padding: 1.25rem 1.75rem;
-            margin-bottom: 1.25rem;
-            background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
-            border: 1px solid #e2ecfb;
-            border-radius: 20px;
-            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.05);
-        }
-        .cl-hist-header-left {
-            display: flex;
-            align-items: center;
-            gap: 1.25rem;
-            flex: 1;
-            min-width: 0;
-        }
-        .cl-hist-icon-box {
-            flex-shrink: 0;
-            width: 72px;
-            height: 72px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .cl-hist-title {
-            font-family: 'Syne', sans-serif !important;
-            font-size: clamp(1.45rem, 2.5vw, 2rem) !important;
-            font-weight: 800 !important;
-            line-height: 1.2 !important;
-            color: #0f172a !important;
-            margin: 0 0 0.35rem 0 !important;
-        }
-        .cl-hist-title span {
-            color: #2563eb !important;
-        }
-        .cl-hist-desc {
-            font-family: 'Poppins', sans-serif;
-            font-size: 0.92rem;
-            color: #64748b;
-            margin: 0;
-            line-height: 1.5;
-        }
-        .cl-hist-header-right {
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        @media (max-width: 768px) {
-            .cl-hist-header {
-                flex-direction: column;
-                align-items: flex-start;
-                padding: 1.1rem 1.2rem;
-            }
-            .cl-hist-header-right {
-                display: none;
-            }
-        }
 
-        /* Aturan font & metrik */
+        <style>
         html, body, p, label, input, textarea, button,
         [data-testid="stMarkdownContainer"] p,
         [data-testid="stMarkdownContainer"] li,
@@ -514,10 +452,18 @@ def page_history_bulanan():
         [data-testid="stDataFrame"] {
             font-family: 'Poppins', sans-serif !important;
         }
+
+        /* Pertahankan font ikon bawaan Streamlit agar tidak berubah jadi teks */
         [data-testid="stIconMaterial"],
         [translate="no"] {
             font-family: 'Material Symbols Rounded', sans-serif !important;
         }
+
+        h1, h1 span, [data-testid="stHeadingWithActionElements"] h1 {
+            font-family: 'Syne', sans-serif !important;
+            font-weight: 700 !important;
+        }
+
         h2, h2 span, h3, h3 span,
         [data-testid="stHeadingWithActionElements"] h2,
         [data-testid="stHeadingWithActionElements"] h3,
@@ -525,6 +471,7 @@ def page_history_bulanan():
             font-family: 'Tenor Sans', sans-serif !important;
             letter-spacing: 0.02em !important;
         }
+        
         [data-testid="stMetricValue"],
         [data-testid="stMetricValue"] > div {
             font-size: 1.45rem !important;
@@ -534,88 +481,17 @@ def page_history_bulanan():
             overflow-wrap: break-word !important;
             line-height: 1.25 !important;
         }
+        
         </style>
-
-        <div class="cl-hist-header">
-            <div class="cl-hist-header-left">
-                <div class="cl-hist-icon-box">
-                    <svg width="68" height="68" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 20V14C12 12.8954 12.8954 12 14 12H20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M52 12H58C59.1046 12 60 12.8954 60 14V20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M12 52V58C12 59.1046 12.8954 60 14 60H20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M52 60H58C59.1046 60 60 59.1046 60 58V52" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                        <rect x="20" y="21" width="32" height="33" rx="5" fill="#3B82F6"/>
-                        <path d="M27 17V24M45 17V24" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
-                        <rect x="25" y="29" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
-                        <rect x="33" y="29" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
-                        <rect x="41" y="29" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
-                        <rect x="25" y="37" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
-                        <rect x="33" y="37" width="6" height="5" rx="1.5" fill="#93C5FD"/>
-                        <rect x="41" y="37" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
-                        <rect x="25" y="45" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
-                        <rect x="33" y="45" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="cl-hist-title">Riwayat <span>Bulanan</span></h1>
-                    <p class="cl-hist-desc">Pantau rekap pengeluaran tiap bulan, distribusi kategori, dan rincian struk yang tersimpan.</p>
-                </div>
-            </div>
-            <div class="cl-hist-header-right">
-                <svg width="132" height="96" viewBox="0 0 132 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="30" y="8" width="66" height="80" rx="6" transform="rotate(5 30 8)" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
-                    <text x="41" y="26" transform="rotate(5 41 26)" fill="#334155" font-family="Poppins, sans-serif" font-size="7.5" font-weight="700" letter-spacing="0.5">REKAP BULAN</text>
-                    <rect x="39" y="50" width="8" height="18" rx="2" transform="rotate(5 39 50)" fill="#93C5FD"/>
-                    <rect x="51" y="40" width="8" height="28" rx="2" transform="rotate(5 51 40)" fill="#3B82F6"/>
-                    <rect x="63" y="45" width="8" height="23" rx="2" transform="rotate(5 63 45)" fill="#60A5FA"/>
-                    <rect x="75" y="34" width="8" height="34" rx="2" transform="rotate(5 75 34)" fill="#2563EB"/>
-                    <path d="M18 22V14C18 12.8954 18.8954 12 20 12H28" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M18 72V80C18 81.1046 18.8954 82 20 82H28" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M100 82H108C109.105 82 110 81.1046 110 80V72" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M114 26L121 20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M117 34L126 33" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M115 42L123 46" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-            </div>
-        </div>
         """,
         unsafe_allow_html=True,
     )
-    semua, bulan = _get_riwayat_df()
-    if semua.empty:
-        st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
-        return
-
-    def _fmt_kat(kat: str) -> str:
-        k = str(kat).strip()
-        return KATEGORI_LABEL.get(k, k.replace("_", " ").title())
-
-    with st.container(border=True):
-        pilih = st.selectbox("Pilih Bulan", bulan, index=len(bulan) - 1, key="hist_bulan")
-        data_bulan = semua[semua["tanggal"].str.startswith(pilih)].copy()
-        if data_bulan.empty:
-            st.info(f"Tidak ada data untuk bulan {pilih}.")
-            return
-        data_bulan["kategori_label"] = data_bulan["kategori"].apply(_fmt_kat)
-
-        total_keluar = float(data_bulan["harga"].sum())
-        jml_item = len(data_bulan)
-        rata_item = total_keluar / jml_item if jml_item else 0.0
-        kat_sum = (
-            data_bulan.groupby(["kategori", "kategori_label"], as_index=False)["harga"]
-            .sum()
-            .sort_values("harga", ascending=False)
-            .reset_index(drop=True)
-        )
-        top_kat = kat_sum.iloc[0]["kategori_label"] if not kat_sum.empty else "-"
-        top_kat_val = float(kat_sum.iloc[0]["harga"]) if not kat_sum.empty else 0.0
-
-        m1, m2, m3, m4 = st.columns([1, 0.8, 1, 1.5])
-        m1.metric("Total Pengeluaran", rp(total_keluar))
-        m2.metric("Jumlah Item", f"{jml_item} item")
-        m3.metric("Rata-rata / Item", rp(rata_item))
-        m4.metric("Kategori Terbesar", top_kat, rp(top_kat_val), delta_color="off")
-
+    m1, m2, m3, m4 = st.columns([1, 0.8, 1, 1.5])
+    m1.metric("Total Pengeluaran", rp(total_keluar))
+    m2.metric("Jumlah Item", f"{jml_item} item")
+    m3.metric("Rata-rata / Item", rp(rata_item))
+    m4.metric("Kategori Terbesar", top_kat, rp(top_kat_val), delta_color="off")
+    
     c1, c2 = st.columns(2)
     with c1:
         st.markdown('<p class="cl-sub" style="font-size:1.15rem; margin-bottom:0.25rem;">Proporsi Pengeluaran per Kategori</p>', unsafe_allow_html=True)
