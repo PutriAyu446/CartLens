@@ -1736,8 +1736,7 @@ st.markdown(
         letter-spacing: 0.01em;
     }
     [data-testid="stSelectbox"] [data-baseweb="select"],
-    [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-    [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
+    [data-testid="stSelectbox"] [data-baseweb="select"] *,
     [data-testid="stNumberInput"] div[data-baseweb="input"],
     [data-testid="stNumberInput"] div[data-baseweb="base-input"],
     [data-testid="stNumberInput"] input {
