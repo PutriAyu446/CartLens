@@ -84,7 +84,7 @@ def show_result(items, bundle, ambang, key):
     if base_key not in st.session_state:
         st.session_state[base_key] = classify(items, bundle, ambang) if items else pd.DataFrame(columns=KOLOM)
     if st.session_state.get("upload_stage") != "result":
-        st.subheader("Hasil Pemindaian dan Klasifikasi Kategori")
+        st.subheader("Hasil Pemindaian dan Klasifikasi Kategori", anchor=False)
         st.caption("Kategori dan jenis dapat dikoreksi jika perlu. Item bisa ditambah atau dihapus.")
 
     df_src = st.session_state[base_key].copy()
@@ -289,7 +289,7 @@ def _tampil_budget_kating(data, penghasilan):
 
 
 def _tampil_pola_kebiasaan(data_bulan, bulan_label):
-    st.subheader("Deteksi Pola Kebiasaan (Frekuensi vs. Nominal)")
+    st.subheader("Deteksi Pola Kebiasaan (Frekuensi vs. Nominal)", anchor=False)
     if data_bulan.empty:
         st.info(f"Belum ada data item untuk bulan {bulan_label}.")
         return
@@ -395,7 +395,7 @@ def _get_riwayat_df():
 
 
 def page_history_bulanan():
-    st.title("📅 Riwayat Bulanan")
+    st.title("📅 Riwayat Bulanan", anchor=False)
     semua, bulan = _get_riwayat_df()
     if semua.empty:
         st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
@@ -539,7 +539,7 @@ def page_history_bulanan():
             st.bar_chart(kat_sum.set_index("kategori_label")["harga"])
 
     st.divider()
-    st.subheader("Drill-down Rincian Item per Kategori")
+    st.subheader("Drill-down Rincian Item per Kategori", anchor=False)
     kat_opts = ["Semua kategori"] + kat_sum["kategori"].tolist()
     pilih_kat = st.selectbox(
         "Pilih kategori untuk melihat rincian item",
@@ -570,7 +570,7 @@ def page_history_bulanan():
 
 
 def page_insight():
-    st.title("💡 Insight Keuangan & Pola Belanja")
+    st.title("💡 Insight Keuangan & Pola Belanja", anchor=False)
     with st.expander("Cara membacanya (singkat)", expanded=False):
         st.markdown(
             "- **Kebutuhan** (maks. 50% dari penghasilan), **Keinginan** (maks. 30%), **Nabung** (min. 20%).\n"
@@ -599,7 +599,7 @@ def page_insight():
 
     _tampil_pola_kebiasaan(data_bulan, pilih)
 
-    st.subheader("Transaksi tidak biasa")
+    st.subheader("Transaksi tidak biasa", anchor=False)
     n_valid = int((semua["harga"] > 0).sum())
     if n_valid < 10:
         st.info(f"Deteksi anomali butuh minimal 10 item bernominal. Saat ini baru {n_valid} item tersimpan.")
