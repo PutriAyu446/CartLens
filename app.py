@@ -395,7 +395,7 @@ def _get_riwayat_df():
 
 
 def page_history_bulanan():
-    st.title("📅 History Bulanan")
+    st.title("📅 Riwayat Bulanan")
     semua, bulan = _get_riwayat_df()
     if semua.empty:
         st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
