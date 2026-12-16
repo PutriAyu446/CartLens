@@ -395,7 +395,35 @@ def _get_riwayat_df():
 
 
 def page_history_bulanan():
-    st.title("📅 History Bulanan", anchor=False)
+    st.markdown(
+        """
+        <div style="
+            background: linear-gradient(135deg, #fdf8ee 0%, #f6ecdb 100%);
+            border: 1px solid #e6d8c3;
+            border-left: 6px solid #642c33;
+            border-radius: 14px;
+            padding: 1.25rem 1.6rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 8px rgba(100, 44, 51, 0.06);
+        ">
+            <h1 style="
+                margin: 0;
+                font-family: 'Syne', sans-serif;
+                font-size: 2rem;
+                font-weight: 700;
+                color: #642c33;
+                line-height: 1.2;
+            ">📅 History Bulanan</h1>
+            <p style="
+                margin: 0.4rem 0 0 0;
+                font-family: 'Poppins', sans-serif;
+                font-size: 0.95rem;
+                color: #6b574b;
+            ">Penasaran pengeluaran bulan ini apa aja? Cek rincian &amp; ringkasannya di sini!</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     semua, bulan = _get_riwayat_df()
     if semua.empty:
         st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
