@@ -1560,11 +1560,62 @@ st.markdown(
     html, body, [class*="css"] {
         font-family: 'Poppins', sans-serif;
     }
+    [data-testid="stIconMaterial"],
+    [translate="no"] {
+        font-family: 'Material Symbols Rounded', sans-serif !important;
+    }
     h1, .cl-judul {
         font-family: 'Syne', sans-serif !important;
+        color: #642c33 !important;
     }
-    h2, h3, .cl-sub {
+    h2, h3, .cl-sub,
+    [data-testid="stHeadingWithActionElements"] h2,
+    [data-testid="stHeadingWithActionElements"] h3 {
         font-family: 'Tenor Sans', sans-serif !important;
+        color: #642c33 !important;
+    }
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 2.2rem !important;
+    }
+    [data-testid="stAppViewContainer"] {
+        background-color: #fbf7e8;
+        color: #642c33;
+    }
+    [data-testid="stHeader"] {
+        background: transparent;
+    }
+    [data-testid="stSidebar"] {
+        background-color: #642c33;
+        border-right: 1px solid rgba(100, 44, 51, 0.35);
+    }
+    [data-testid="stSidebarNav"] a {
+        border-radius: 10px;
+        margin: 2px 8px;
+        transition: background 0.15s ease;
+    }
+    [data-testid="stSidebarNav"] a:hover {
+        background-color: rgba(251, 247, 232, 0.14);
+    }
+    [data-testid="stSidebarNav"] a span,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] [data-testid="stIconMaterial"] {
+        color: #fbf7e8 !important;
+    }
+    [data-testid="stSidebarNav"] a[aria-current="page"] {
+        background-color: #fbf7e8;
+        border: 1px solid #9f6569;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    [data-testid="stSidebarNav"] a[aria-current="page"],
+    [data-testid="stSidebarNav"] a[aria-current="page"] span,
+    [data-testid="stSidebarNav"] a[aria-current="page"] p,
+    [data-testid="stSidebarNav"] a[aria-current="page"] div {
+        color: #642c33 !important;
+        font-weight: 700 !important;
+    }
+    [data-testid="stSidebar"] hr {
+        border-color: rgba(251, 247, 232, 0.22);
     }
     [data-testid="stSidebarNav"] a span {
         font-family: 'Poppins', sans-serif;
@@ -1587,6 +1638,9 @@ st.markdown(
         min-width: 0 !important;
         padding: 0.35rem 0.55rem !important;
         border-radius: 0.5rem !important;
+        background-color: #fbf7e8 !important;
+        color: #642c33 !important;
+        border: 1px solid #9f6569 !important;
     }
     .st-key-settings_popover button svg {
         display: none !important;
