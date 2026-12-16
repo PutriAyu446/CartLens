@@ -36,7 +36,8 @@ def load_riwayat() -> dict[str, pd.DataFrame]:
         for k, grp in df.groupby("struk_key", sort=False):
             riwayat[str(k)] = grp[["item", "kategori", "jenis", "harga", "struk", "tanggal"]].reset_index(drop=True)
         return riwayat
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        st.warning(f"Gagal memuat riwayat dari Supabase: {e}")
         return {}
 
 
@@ -61,7 +62,8 @@ def save_struk(struk_key: str, df: pd.DataFrame) -> bool:
             })
         client.table(TABLE_NAME).insert(records).execute()
         return True
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        st.warning(f"Gagal menyimpan ke Supabase: {e}")
         return False
 
 
@@ -73,5 +75,6 @@ def clear_riwayat() -> bool:
     try:
         client.table(TABLE_NAME).delete().neq("struk_key", "").execute()
         return True
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        st.warning(f"Gagal menyimpan ke Supabase: {e}")
         return False
