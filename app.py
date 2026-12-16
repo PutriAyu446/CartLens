@@ -394,7 +394,7 @@ def _get_riwayat_df():
     return semua, bulan
 
 
-def page_Riwayat_Bulanan():
+def page_history_bulanan():
     st.title("📅 Riwayat Bulanan")
     semua, bulan = _get_riwayat_df()
     if semua.empty:
