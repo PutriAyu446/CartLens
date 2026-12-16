@@ -442,6 +442,7 @@ def page_history_bulanan():
         """
 
         <style>
+        /* Aturan font: Judul = Syne, Sub-judul = Tenor Sans, Isi = Poppins */
         html, body, p, label, input, textarea, button,
         [data-testid="stMarkdownContainer"] p,
         [data-testid="stMarkdownContainer"] li,
@@ -452,18 +453,10 @@ def page_history_bulanan():
         [data-testid="stDataFrame"] {
             font-family: 'Poppins', sans-serif !important;
         }
-
-        /* Pertahankan font ikon bawaan Streamlit agar tidak berubah jadi teks */
         [data-testid="stIconMaterial"],
         [translate="no"] {
             font-family: 'Material Symbols Rounded', sans-serif !important;
         }
-
-        h1, h1 span, [data-testid="stHeadingWithActionElements"] h1 {
-            font-family: 'Syne', sans-serif !important;
-            font-weight: 700 !important;
-        }
-
         h2, h2 span, h3, h3 span,
         [data-testid="stHeadingWithActionElements"] h2,
         [data-testid="stHeadingWithActionElements"] h3,
@@ -471,7 +464,6 @@ def page_history_bulanan():
             font-family: 'Tenor Sans', sans-serif !important;
             letter-spacing: 0.02em !important;
         }
-        
         [data-testid="stMetricValue"],
         [data-testid="stMetricValue"] > div {
             font-size: 1.45rem !important;
@@ -483,6 +475,49 @@ def page_history_bulanan():
         }
         
         </style>
+
+        <div class="cl-hist-header">
+            <div class="cl-hist-header-left">
+                <div class="cl-hist-icon-box">
+                    <svg width="68" height="68" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 20V14C12 12.8954 12.8954 12 14 12H20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M52 12H58C59.1046 12 60 12.8954 60 14V20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M12 52V58C12 59.1046 12.8954 60 14 60H20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M52 60H58C59.1046 60 60 59.1046 60 58V52" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                        <rect x="20" y="21" width="32" height="33" rx="5" fill="#3B82F6"/>
+                        <path d="M27 17V24M45 17V24" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="25" y="29" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
+                        <rect x="33" y="29" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
+                        <rect x="41" y="29" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
+                        <rect x="25" y="37" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
+                        <rect x="33" y="37" width="6" height="5" rx="1.5" fill="#93C5FD"/>
+                        <rect x="41" y="37" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
+                        <rect x="25" y="45" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
+                        <rect x="33" y="45" width="6" height="5" rx="1.5" fill="#DBEAFE"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="cl-hist-title">Riwayat <span>Bulanan</span></h1>
+                    <p class="cl-hist-desc">Pantau rekap pengeluaran tiap bulan, distribusi kategori, dan rincian struk yang tersimpan.</p>
+                </div>
+            </div>
+            <div class="cl-hist-header-right">
+                <svg width="132" height="96" viewBox="0 0 132 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="30" y="8" width="66" height="80" rx="6" transform="rotate(5 30 8)" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+                    <text x="41" y="26" transform="rotate(5 41 26)" fill="#334155" font-family="Poppins, sans-serif" font-size="7.5" font-weight="700" letter-spacing="0.5">REKAP BULAN</text>
+                    <rect x="39" y="50" width="8" height="18" rx="2" transform="rotate(5 39 50)" fill="#93C5FD"/>
+                    <rect x="51" y="40" width="8" height="28" rx="2" transform="rotate(5 51 40)" fill="#3B82F6"/>
+                    <rect x="63" y="45" width="8" height="23" rx="2" transform="rotate(5 63 45)" fill="#60A5FA"/>
+                    <rect x="75" y="34" width="8" height="34" rx="2" transform="rotate(5 75 34)" fill="#2563EB"/>
+                    <path d="M18 22V14C18 12.8954 18.8954 12 20 12H28" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M18 72V80C18 81.1046 18.8954 82 20 82H28" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M100 82H108C109.105 82 110 81.1046 110 80V72" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M114 26L121 20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M117 34L126 33" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M115 42L123 46" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
         """,
         unsafe_allow_html=True,
     )
@@ -491,7 +526,7 @@ def page_history_bulanan():
     m2.metric("Jumlah Item", f"{jml_item} item")
     m3.metric("Rata-rata / Item", rp(rata_item))
     m4.metric("Kategori Terbesar", top_kat, rp(top_kat_val), delta_color="off")
-    
+
     c1, c2 = st.columns(2)
     with c1:
         st.markdown('<p class="cl-sub" style="font-size:1.15rem; margin-bottom:0.25rem;">Proporsi Pengeluaran per Kategori</p>', unsafe_allow_html=True)
