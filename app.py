@@ -264,8 +264,9 @@ def _tampil_budget_item(data, penghasilan):
                 ("Tabungan (Sisa uang)", max(r["sisa"], 0), r["persen"]["nabung"], f"target min. {BATAS['nabung']}%", BATAS["nabung"])]
         for col, (nama, nilai, pct, ket, batas) in zip(cols, info):
             with col:
-                st.metric(nama, rp(nilai), f"{pct:.0f}% dari penghasilan ({ket})", delta_color="off")
-                st.progress(float(min(max(pct / batas, 0.0), 1.0)))
+                with st.container(border=True):
+                    st.metric(nama, rp(nilai), f"{pct:.0f}% dari penghasilan ({ket})", delta_color="off")
+                    st.progress(float(min(max(pct / batas, 0.0), 1.0)))
         st.caption("“Sisa uang” = penghasilan dikurangi pengeluaran yang tercatat. Angkanya baru mendekati tabungan "
                    "sungguhan kalau semua pengeluaran bulan itu sudah tersimpan.")
     st.bar_chart(pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
