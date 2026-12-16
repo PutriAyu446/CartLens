@@ -1735,6 +1735,12 @@ st.markdown(
         font-weight: 500 !important;
         letter-spacing: 0.01em;
     }
+    [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    [data-testid="stNumberInput"] div[data-baseweb="input"],
+    [data-testid="stNumberInput"] div[data-baseweb="base-input"],
+    [data-testid="stNumberInput"] input {
+        background-color: #ffffff !important;
+    }
     .st-key-settings_popover {
         position: fixed;
         bottom: 1rem;

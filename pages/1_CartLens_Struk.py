@@ -83,7 +83,7 @@ CSS = """
 .st-key-cl_paket_belanja_online button:hover{background:#FCE4EC !important;border-color:#D81B60 !important;color:#AD1457 !important}
 .cl-struk{background:#fffdf7;color:#2b2b2b;font-family:'Courier New',ui-monospace,monospace;font-size:12.5px;
   line-height:1.4;padding:14px 16px 24px;max-width:320px;margin:0 auto;border-radius:5px 5px 0 0;
-  box-shadow:0 8px 22px rgba(0,0,0,.2);position:relative;border-top:5px solid #9f6569}
+  box-shadow:0 8px 22px rgba(0,0,0,.2);position:relative;border-top:5px solid #ff8fab}
 .cl-logo{text-align:center;font-size:21px;font-weight:800;letter-spacing:1.5px;color:#d6336c}
 .cl-tag{text-align:center;font-size:12px;color:#777;margin-bottom:6px}
 .cl-garis{border:none;border-top:2px dashed #b9b4a6;margin:8px 0}
@@ -103,16 +103,6 @@ CSS = """
 .cl-mat{background-size:100% 100%;background-repeat:no-repeat;background-position:center;padding:72px 44px 76px;max-width:440px;margin:0 auto;border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
 .cl-judul-logo{height:76px;width:auto;display:block;margin:-10px 0 8px;image-rendering:pixelated}
 [data-testid="stMainBlockContainer"]{padding-top:2.2rem !important}
-[data-testid="stAppViewContainer"]{background-color:#fbf7e8;color:#642c33}
-[data-testid="stHeader"]{background:transparent}
-[data-testid="stSidebar"]{background-color:#642c33;border-right:1px solid rgba(100,44,51,.35)}
-[data-testid="stSidebarNav"] a{border-radius:10px;margin:2px 8px;transition:background .15s ease}
-[data-testid="stSidebarNav"] a:hover{background-color:rgba(251,247,232,.14)}
-[data-testid="stSidebarNav"] a span,[data-testid="stSidebar"] label,[data-testid="stSidebar"] p,[data-testid="stSidebar"] [data-testid="stIconMaterial"]{color:#fbf7e8 !important}
-[data-testid="stSidebarNav"] a[aria-current="page"]{background-color:#fbf7e8;border:1px solid #9f6569;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-[data-testid="stSidebarNav"] a[aria-current="page"],[data-testid="stSidebarNav"] a[aria-current="page"] span,[data-testid="stSidebarNav"] a[aria-current="page"] p,[data-testid="stSidebarNav"] a[aria-current="page"] div{color:#642c33 !important;font-weight:700 !important}
-[data-testid="stSidebar"] hr{border-color:rgba(251,247,232,.22)}
-h2,h3,[data-testid="stHeadingWithActionElements"] h2,[data-testid="stHeadingWithActionElements"] h3{color:#642c33 !important}
 .cl-struk-logo{height:38px;width:auto;display:inline-block;vertical-align:middle;margin-bottom:2px;image-rendering:pixelated}
 </style>
 """
