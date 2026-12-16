@@ -1747,8 +1747,10 @@ st.markdown(
     [data-testid="stExpanderDetails"],
     [data-testid="stVerticalBlockBorderWrapper"],
     [data-testid="stVerticalBlockBorderWrapper"] > div,
-    [data-testid="stHorizontalBlock"] [data-testid="stMetric"] {
+    [data-testid="stHorizontalBlock"] [data-testid="stMetric"],
+    [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]) {
         background-color: #ffffff !important;
+        border-radius: 0.5rem;
     }
     .st-key-settings_popover {
         position: fixed;
