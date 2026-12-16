@@ -1745,7 +1745,9 @@ st.markdown(
     }
     [data-testid="stExpander"] details,
     [data-testid="stExpanderDetails"],
-    [data-testid="stVerticalBlockBorderWrapper"] {
+    [data-testid="stVerticalBlockBorderWrapper"],
+    [data-testid="stVerticalBlockBorderWrapper"] > div,
+    [data-testid="stHorizontalBlock"] [data-testid="stMetric"] {
         background-color: #ffffff !important;
     }
     .st-key-settings_popover {
