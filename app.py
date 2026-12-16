@@ -564,7 +564,7 @@ def page_history_bulanan():
                         axis=alt.Axis(format="~s", gridColor="#efe8da", domain=False, tickSize=0),
                     ),
                 )
-                bars = base_bar.mark_bar(cornerRadiusTopLeft=8, cornerRadiusTopRight=8, size=42).encode(
+                bars = base_bar.mark_bar(cornerRadiusTopLeft=8, cornerRadiusTopRight=8, size=38).encode(
                     color=alt.Color("kategori_label:N", scale=kat_color_scale, legend=None),
                     tooltip=[
                         alt.Tooltip("kategori_label:N", title="Kategori"),
@@ -584,7 +584,7 @@ def page_history_bulanan():
                 )
                 bar = (
                     alt.layer(bars, labels)
-                    .properties(height=300, background="transparent")
+                    .properties(height=250, background="transparent")
                     .configure_view(strokeWidth=0)
                     .configure_axis(
                         labelFont="Poppins",
