@@ -496,107 +496,106 @@ def page_history_bulanan():
         "Lainnya": "#a89a8e",              # Warm Taupe
     }
 
+    active_cats = kat_sum["kategori_label"].tolist()
+    active_colors = [CATEGORY_COLOR_MAP.get(k, "#a89a8e") for k in active_cats]
+
     c1, c2 = st.columns(2, gap="medium")
     with c1:
-        st.markdown('<p class="cl-sub" style="font-size:1.15rem; margin-bottom:0.25rem;">Proporsi Pengeluaran per Kategori</p>', unsafe_allow_html=True)
-        try:
-            import altair as alt
-            kat_sum_pie = kat_sum.copy()
-            kat_sum_pie["persen"] = (kat_sum_pie["harga"] / total_keluar * 100).round(1) if total_keluar else 0.0
-            kat_color_scale = alt.Scale(
-                domain=list(CATEGORY_COLOR_MAP.keys()),
-                range=list(CATEGORY_COLOR_MAP.values()),
-            )
-            pie = (
-                alt.Chart(kat_sum_pie)
-                .mark_arc(innerRadius=52, outerRadius=105, cornerRadius=4, padAngle=0.02)
-                .encode(
-                    theta=alt.Theta(field="harga", type="quantitative", stack=True),
-                    color=alt.Color(
-                        field="kategori_label",
-                        type="nominal",
-                        scale=kat_color_scale,
-                        legend=alt.Legend(
-                            title="Kategori",
-                            orient="right",
-                            labelLimit=0,
-                            symbolType="circle",
-                            symbolSize=110,
-                            labelPadding=8,
-                            titlePadding=8,
+        with st.container(border=True):
+            st.markdown('<p class="cl-sub" style="font-size:1.15rem; margin-bottom:0.25rem;">Proporsi Pengeluaran per Kategori</p>', unsafe_allow_html=True)
+            try:
+                import altair as alt
+                kat_sum_pie = kat_sum.copy()
+                kat_sum_pie["persen"] = (kat_sum_pie["harga"] / total_keluar * 100).round(1) if total_keluar else 0.0
+                kat_color_scale = alt.Scale(domain=active_cats, range=active_colors)
+                pie = (
+                    alt.Chart(kat_sum_pie)
+                    .mark_arc(innerRadius=52, outerRadius=105, cornerRadius=4, padAngle=0.02)
+                    .encode(
+                        theta=alt.Theta(field="harga", type="quantitative", stack=True),
+                        color=alt.Color(
+                            field="kategori_label",
+                            type="nominal",
+                            scale=kat_color_scale,
+                            legend=alt.Legend(
+                                title="Kategori",
+                                orient="right",
+                                labelLimit=0,
+                                symbolType="circle",
+                                symbolSize=110,
+                                labelPadding=8,
+                                titlePadding=8,
+                            ),
                         ),
+                        tooltip=[
+                            alt.Tooltip("kategori_label:N", title="Kategori"),
+                            alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)"),
+                            alt.Tooltip("persen:Q", format=".1f", title="Porsi (%)"),
+                        ],
+                    )
+                    .properties(height=300, background="transparent")
+                    .configure_view(strokeWidth=0)
+                    .configure_legend(
+                        labelFont="Poppins",
+                        titleFont="Poppins",
+                        labelColor="#4a3b32",
+                        titleColor="#642c33",
+                    )
+                )
+                st.altair_chart(pie, use_container_width=True)
+            except Exception:  # noqa: BLE001
+                st.dataframe(kat_sum[["kategori_label", "harga"]], use_container_width=True, hide_index=True)
+    with c2:
+        with st.container(border=True):
+            st.markdown('<p class="cl-sub" style="font-size:1.15rem; margin-bottom:0.25rem;">Total Pengeluaran per Kategori</p>', unsafe_allow_html=True)
+            try:
+                import altair as alt
+                kat_color_scale = alt.Scale(domain=active_cats, range=active_colors)
+                base_bar = alt.Chart(kat_sum).encode(
+                    x=alt.X(
+                        "kategori_label:N",
+                        sort="-y",
+                        title=None,
+                        axis=alt.Axis(labelAngle=-12, labelLimit=140, labelPadding=8, tickSize=0, domainColor="#e5dccb"),
                     ),
+                    y=alt.Y(
+                        "harga:Q",
+                        title="Total (Rp)",
+                        axis=alt.Axis(format="~s", gridColor="#efe8da", domain=False, tickSize=0),
+                    ),
+                )
+                bars = base_bar.mark_bar(cornerRadiusTopLeft=8, cornerRadiusTopRight=8, size=42).encode(
+                    color=alt.Color("kategori_label:N", scale=kat_color_scale, legend=None),
                     tooltip=[
                         alt.Tooltip("kategori_label:N", title="Kategori"),
                         alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)"),
-                        alt.Tooltip("persen:Q", format=".1f", title="Porsi (%)"),
                     ],
                 )
-                .properties(height=300, background="transparent")
-                .configure_view(strokeWidth=0)
-                .configure_legend(
-                    labelFont="Poppins",
-                    titleFont="Poppins",
-                    labelColor="#4a3b32",
-                    titleColor="#642c33",
+                labels = base_bar.mark_text(
+                    align="center",
+                    baseline="bottom",
+                    dy=-6,
+                    font="Poppins",
+                    fontSize=11,
+                    fontWeight="bold",
+                    color="#4a3b32",
+                ).encode(
+                    text=alt.Text("harga:Q", format=",.0f"),
                 )
-            )
-            st.altair_chart(pie, use_container_width=True)
-        except Exception:  # noqa: BLE001
-            st.dataframe(kat_sum[["kategori_label", "harga"]], use_container_width=True, hide_index=True)
-    with c2:
-        st.markdown('<p class="cl-sub" style="font-size:1.15rem; margin-bottom:0.25rem;">Total Pengeluaran per Kategori</p>', unsafe_allow_html=True)
-        try:
-            import altair as alt
-            kat_color_scale = alt.Scale(
-                domain=list(CATEGORY_COLOR_MAP.keys()),
-                range=list(CATEGORY_COLOR_MAP.values()),
-            )
-            base_bar = alt.Chart(kat_sum).encode(
-                x=alt.X(
-                    "kategori_label:N",
-                    sort="-y",
-                    title=None,
-                    axis=alt.Axis(labelAngle=-12, labelLimit=140, labelPadding=8, tickSize=0, domainColor="#e5dccb"),
-                ),
-                y=alt.Y(
-                    "harga:Q",
-                    title="Total (Rp)",
-                    axis=alt.Axis(format="~s", gridColor="#efe8da", domain=False, tickSize=0),
-                ),
-            )
-            bars = base_bar.mark_bar(cornerRadiusTopLeft=8, cornerRadiusTopRight=8, size=42).encode(
-                color=alt.Color("kategori_label:N", scale=kat_color_scale, legend=None),
-                tooltip=[
-                    alt.Tooltip("kategori_label:N", title="Kategori"),
-                    alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)"),
-                ],
-            )
-            labels = base_bar.mark_text(
-                align="center",
-                baseline="bottom",
-                dy=-6,
-                font="Poppins",
-                fontSize=11,
-                fontWeight="bold",
-                color="#4a3b32",
-            ).encode(
-                text=alt.Text("harga:Q", format=",.0f"),
-            )
-            bar = (
-                alt.layer(bars, labels)
-                .properties(height=300, background="transparent")
-                .configure_view(strokeWidth=0)
-                .configure_axis(
-                    labelFont="Poppins",
-                    titleFont="Poppins",
-                    labelColor="#4a3b32",
-                    titleColor="#642c33",
+                bar = (
+                    alt.layer(bars, labels)
+                    .properties(height=300, background="transparent")
+                    .configure_view(strokeWidth=0)
+                    .configure_axis(
+                        labelFont="Poppins",
+                        titleFont="Poppins",
+                        labelColor="#4a3b32",
+                        titleColor="#642c33",
+                    )
                 )
-            )
-            st.altair_chart(bar, use_container_width=True)
-        except Exception:  # noqa: BLE001
-            st.bar_chart(kat_sum.set_index("kategori_label")["harga"])
+                st.altair_chart(bar, use_container_width=True)
+            except Exception:  # noqa: BLE001
+                st.bar_chart(kat_sum.set_index("kategori_label")["harga"])
 
     st.divider()
     st.subheader("Drill-down Rincian Item per Kategori", anchor=False)
