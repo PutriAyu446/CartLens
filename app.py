@@ -380,9 +380,9 @@ def page_history_bulanan():
         """
         <style>
         /* Aturan font: Judul = Syne, Sub-judul = Tenor Sans, Isi = Poppins */
-        html, body, p, span, label, input, textarea, button,
-        [class*="css"],
-        [data-testid="stMarkdownContainer"],
+        html, body, p, label, input, textarea, button,
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMarkdownContainer"] li,
         [data-testid="stMetricLabel"],
         [data-testid="stMetricValue"],
         [data-testid="stMetricDelta"],
@@ -390,10 +390,18 @@ def page_history_bulanan():
         [data-testid="stDataFrame"] {
             font-family: 'Poppins', sans-serif !important;
         }
+
+        /* Pertahankan font ikon bawaan Streamlit agar tidak berubah jadi teks */
+        [data-testid="stIconMaterial"],
+        [translate="no"] {
+            font-family: 'Material Symbols Rounded', sans-serif !important;
+        }
+
         h1, h1 span, [data-testid="stHeadingWithActionElements"] h1 {
             font-family: 'Syne', sans-serif !important;
             font-weight: 700 !important;
         }
+
         h2, h2 span, h3, h3 span,
         [data-testid="stHeadingWithActionElements"] h2,
         [data-testid="stHeadingWithActionElements"] h3,
