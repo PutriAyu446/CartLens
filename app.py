@@ -406,14 +406,14 @@ def page_history_bulanan():
             margin-bottom: 1.25rem;
             box-shadow: 0 2px 8px rgba(100, 44, 51, 0.06);
         ">
-            <h1 style="
+            <div style="
                 margin: 0;
                 font-family: 'Syne', sans-serif;
                 font-size: 2rem;
                 font-weight: 700;
                 color: #642c33;
                 line-height: 1.2;
-            ">📅 History Bulanan</h1>
+            ">📅 History Bulanan</div>
             <p style="
                 margin: 0.4rem 0 0 0;
                 font-family: 'Poppins', sans-serif;
