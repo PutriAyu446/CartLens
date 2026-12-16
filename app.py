@@ -379,6 +379,29 @@ def page_history_bulanan():
     st.markdown(
         """
         <style>
+        /* Aturan font: Judul = Syne, Sub-judul = Tenor Sans, Isi = Poppins */
+        html, body, p, span, label, input, textarea, button,
+        [class*="css"],
+        [data-testid="stMarkdownContainer"],
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricValue"],
+        [data-testid="stMetricDelta"],
+        [data-testid="stWidgetLabel"],
+        [data-testid="stDataFrame"] {
+            font-family: 'Poppins', sans-serif !important;
+        }
+        h1, h1 span, [data-testid="stHeadingWithActionElements"] h1 {
+            font-family: 'Syne', sans-serif !important;
+            font-weight: 700 !important;
+        }
+        h2, h2 span, h3, h3 span,
+        [data-testid="stHeadingWithActionElements"] h2,
+        [data-testid="stHeadingWithActionElements"] h3,
+        .cl-sub {
+            font-family: 'Tenor Sans', sans-serif !important;
+            letter-spacing: 0.02em !important;
+        }
+        
         [data-testid="stMetricValue"],
         [data-testid="stMetricValue"] > div {
             font-size: 1.45rem !important;
@@ -400,7 +423,7 @@ def page_history_bulanan():
 
     c1, c2 = st.columns(2)
     with c1:
-        st.caption("Proporsi Pengeluaran per Kategori (Pie Chart)")
+        st.markdown('<p class="cl-sub" style="font-size:1.15rem; margin-bottom:0.25rem;">Proporsi Pengeluaran per Kategori</p>', unsafe_allow_html=True)
         try:
             import altair as alt
             pie = (
@@ -412,12 +435,13 @@ def page_history_bulanan():
                     tooltip=["kategori_label:N", alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)")],
                 )
                 .properties(height=290)
+                .configure_legend(labelFont="Poppins", titleFont="Poppins")
             )
             st.altair_chart(pie, use_container_width=True)
         except Exception:  # noqa: BLE001
             st.dataframe(kat_sum[["kategori_label", "harga"]], use_container_width=True, hide_index=True)
     with c2:
-        st.caption("Total Pengeluaran per Kategori (Bar Chart)")
+        st.markdown('<p class="cl-sub" style="font-size:1.15rem; margin-bottom:0.25rem;">Total Pengeluaran per Kategori</p>', unsafe_allow_html=True)
         try:
             import altair as alt
             bar = (
@@ -438,13 +462,14 @@ def page_history_bulanan():
                     ],
                 )
                 .properties(height=290)
+                .configure_axis(labelFont="Poppins", titleFont="Poppins")
             )
             st.altair_chart(bar, use_container_width=True)
         except Exception:  # noqa: BLE001
             st.bar_chart(kat_sum.set_index("kategori_label")["harga"])
 
     st.divider()
-    st.caption("Drill-down Rincian Item per Kategori")
+    st.subheader("Drill-down Rincian Item per Kategori")
     kat_opts = ["Semua kategori"] + kat_sum["kategori"].tolist()
     pilih_kat = st.selectbox(
         "Pilih kategori untuk melihat rincian item",
