@@ -83,10 +83,20 @@ def show_result(items, bundle, ambang, key):
     base_key = f"df_{key}"
     if base_key not in st.session_state:
         st.session_state[base_key] = classify(items, bundle, ambang) if items else pd.DataFrame(columns=KOLOM)
-    st.subheader("Hasil Pemindaian dan Klasifikasi Kategori")
-    st.caption("Kategori dan jenis dapat dikoreksi jika perlu. Item bisa ditambah atau dihapus.")
+    if st.session_state.get("upload_stage") != "result":
+        st.subheader("Hasil Pemindaian dan Klasifikasi Kategori")
+        st.caption("Kategori dan jenis dapat dikoreksi jika perlu. Item bisa ditambah atau dihapus.")
 
     df_src = st.session_state[base_key].copy()
+    st.markdown(
+        f"""
+        <div style="display:flex; align-items:center; justify-content:space-between; background:#EFF6FF; border:1px solid #DBEAFE; border-radius:12px 12px 0 0; padding:0.65rem 1rem; margin-bottom:0.5rem;">
+            <span style="font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; color:#0B1F4B;">Item Belanja</span>
+            <span style="background:#DBEAFE; color:#2563EB; font-family:'Poppins',sans-serif; font-size:0.78rem; font-weight:600; padding:0.2rem 0.65rem; border-radius:999px;">{len(df_src)} item</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     rows_edited = []
     del_idx = None
     KATEGORI_LABEL = {
@@ -171,16 +181,68 @@ def show_result(items, bundle, ambang, key):
     use_rp = final["harga"].sum() > 0
     pj = final.groupby("jenis_pakai")["harga"].sum() if use_rp else final.groupby("jenis_pakai").size()
 
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Total belanja", rp(final["harga"].sum()) if use_rp else f"{len(final)} item")
-    m2.metric("Kebutuhan", rp(pj.get("kebutuhan", 0)) if use_rp else f"{int(pj.get('kebutuhan', 0))} item")
-    m3.metric("Keinginan", rp(pj.get("keinginan", 0)) if use_rp else f"{int(pj.get('keinginan', 0))} item")
+    st.markdown('<p style="font-family:\'Syne\',sans-serif; font-weight:700; font-size:1rem; color:#0B1F4B; margin:1rem 0 0.5rem 0;">Ringkasan Pengeluaran</p>', unsafe_allow_html=True)
+    tot_str = rp(final["harga"].sum()) if use_rp else f"{len(final)} item"
+    keb_str = rp(pj.get("kebutuhan", 0)) if use_rp else f"{int(pj.get('kebutuhan', 0))} item"
+    kei_str = rp(pj.get("keinginan", 0)) if use_rp else f"{int(pj.get('keinginan', 0))} item"
 
-    t1, t2 = st.columns([1.2, 1.8], vertical_alignment="bottom")
+    m1, m2, m3 = st.columns(3)
+    with m1:
+        st.markdown(
+            f"""
+            <div style="background:#EFF6FF; border:1px solid #DBEAFE; border-radius:14px; padding:0.9rem 1rem;">
+                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#64748B; margin-bottom:0.25rem;">💳 Total Belanja</div>
+                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#0B1F4B;">{tot_str}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with m2:
+        st.markdown(
+            f"""
+            <div style="background:#DCFCE7; border:1px solid #BBF7D0; border-radius:14px; padding:0.9rem 1rem;">
+                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#166534; margin-bottom:0.25rem;">✅ Kebutuhan</div>
+                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#166534;">{keb_str}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with m3:
+        st.markdown(
+            f"""
+            <div style="background:#EFF6FF; border:1px solid #DBEAFE; border-radius:14px; padding:0.9rem 1rem;">
+                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#2563EB; margin-bottom:0.25rem;">⭐ Keinginan</div>
+                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#2563EB;">{kei_str}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.markdown('<hr style="border:none; border-top:1px solid #E2E8F0; margin:1rem 0 0.75rem 0;">', unsafe_allow_html=True)
+    t1, t2 = st.columns([1.15, 1.85], vertical_alignment="bottom")
     with t1:
-        tgl = st.date_input("Tanggal struk", value=date.today(), key=f"tgl_{key}")
+        tgl = st.date_input("Tanggal Struk", value=date.today(), key=f"tgl_{key}")
     with t2:
-        simpan_klik = st.button("Simpan ke History", key=f"save_{key}", type="primary", use_container_width=True)
+        st.markdown(
+            """
+            <style>
+            div[data-testid="stButton"] button[kind="primary"]:has(p:contains("Simpan ke History")),
+            div[data-testid="stColumn"]:last-child button[kind="primary"] {
+                background-color: #2563EB !important;
+                color: #ffffff !important;
+                border: none !important;
+                border-radius: 12px !important;
+                font-weight: 600 !important;
+            }
+            div[data-testid="stColumn"]:last-child button[kind="primary"]:hover {
+                background-color: #1d4ed8 !important;
+                color: #ffffff !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+        simpan_klik = st.button("💾 Simpan ke History", key=f"save_{key}", type="primary", use_container_width=True)
 
     if simpan_klik:
         riw = st.session_state.setdefault("riwayat", {})
@@ -640,7 +702,7 @@ def page_upload_struk():
         }
         .cl-cam-prompt {
             text-align: center;
-            padding: 0.85rem 1rem 0.4rem 1rem;
+            padding: 0.55rem 1rem 0.25rem 1rem;
             background: #f0f6ff;
             border-radius: 14px 14px 0 0;
             border: 1px solid #dbeafe;
@@ -649,15 +711,15 @@ def page_upload_struk():
         .cl-cam-prompt-title {
             font-family: 'Poppins', sans-serif;
             font-weight: 600;
-            font-size: 0.98rem;
+            font-size: 0.94rem;
             color: #0f172a;
             margin: 0;
         }
         .cl-cam-prompt-sub {
             font-family: 'Poppins', sans-serif;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             color: #64748b;
-            margin: 0.15rem 0 0 0;
+            margin: 0.1rem 0 0 0;
         }
 
         /* Tab pill buttons */
@@ -785,6 +847,9 @@ def page_upload_struk():
             box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25) !important;
             transition: background-color 0.2s ease, transform 0.1s ease !important;
         }
+        [data-testid="stFileUploaderDropzone"] button > * {
+            display: none !important;
+        }
         [data-testid="stFileUploaderDropzone"] button::after {
             content: "↑  Pilih File";
             font-family: 'Poppins', sans-serif !important;
@@ -799,25 +864,162 @@ def page_upload_struk():
         [data-testid="stFileUploaderDropzone"] button:hover {
             background-color: #1d4ed8 !important;
         }
+        [data-testid="stFileUploaderFile"] {
+            display: none !important;
+        }
 
-        /* Styling Camera Input */
+        /* Styling Camera Input - Portrait 3:4 Left Column */
+        [data-testid="stCameraInput"] {
+            max-width: 100% !important;
+            overflow-x: hidden !important;
+        }
         [data-testid="stCameraInput"] > div {
-            border-radius: 0 0 14px 14px !important;
-            border: 1px solid #dbeafe !important;
-            border-top: none !important;
-            background-color: #f0f6ff !important;
-            padding: 0.75rem !important;
+            border-radius: 16px !important;
+            border: none !important;
+            background-color: transparent !important;
+            padding: 0 !important;
+            gap: 0.5rem !important;
+        }
+        [data-testid="stCameraInput"] > div > div:first-child {
+            aspect-ratio: 3 / 4 !important;
+            max-height: 360px !important;
+            min-height: 220px !important;
+            width: 100% !important;
+            border-radius: 16px !important;
+            overflow: hidden !important;
+            border: 2px solid #dbeafe !important;
+            background: #0f172a !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        [data-testid="stCameraInput"] video,
+        [data-testid="stCameraInput"] img,
+        [data-testid="stCameraInputWebcamStyledBox"] {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            border-radius: 14px !important;
         }
         [data-testid="stCameraInput"] button {
-            background-color: #2563eb !important;
-            color: #ffffff !important;
-            border: none !important;
-            border-radius: 999px !important;
-            font-family: 'Poppins', sans-serif !important;
-            font-weight: 500 !important;
+            display: none !important;
         }
-        [data-testid="stCameraInput"] button:hover {
-            background-color: #1d4ed8 !important;
+        .cl-cam-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #ecfdf5;
+            color: #059669;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            margin: 0.5rem auto 0 auto;
+        }
+        .cl-cam-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+        }
+        .cl-cam-inst-title {
+            font-family: 'Syne', sans-serif !important;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0.5rem 0 0.3rem 0;
+        }
+        .cl-cam-inst-sub {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            color: #64748b;
+            margin: 0 0 1.25rem 0;
+        }
+        .cl-cam-tips {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            background: #f4f8ff;
+            border: 1px solid #e2ecfb;
+            border-radius: 16px;
+            padding: 1.1rem 0.9rem;
+            text-align: center;
+        }
+        @media (max-width: 640px) {
+            .cl-cam-tips {
+                grid-template-columns: 1fr;
+            }
+        }
+        .cl-cam-tip-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .cl-cam-tip-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.8rem;
+            color: #334155;
+            line-height: 1.35;
+            margin: 0;
+        }
+        .cl-cam-divider {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 1rem 0 0.75rem 0;
+        }
+        /* Loading card & progress bar */
+        .cl-loading-card {
+            background: #ffffff;
+            border: 1px solid #e2ecfb;
+            border-radius: 20px;
+            padding: 2.75rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.06);
+            animation: clFadeIn 0.25s ease-out;
+        }
+        @keyframes clFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .cl-loading-title {
+            font-family: 'Syne', sans-serif !important;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 0.35rem 0;
+        }
+        .cl-loading-file {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            color: #64748b;
+            margin: 0 0 1.25rem 0;
+            word-break: break-all;
+        }
+        .cl-progress-track {
+            width: 100%;
+            max-width: 460px;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 0 auto 0.6rem auto;
+        }
+        .cl-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+            border-radius: 999px;
+            transition: width 0.15s ease;
+        }
+        .cl-progress-pct {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2563eb;
+            margin: 0;
         }
         </style>
 
@@ -877,115 +1079,470 @@ def page_upload_struk():
         st.stop()
 
     st.session_state.setdefault("upload_tab", "upload")
+    st.session_state.setdefault("upload_stage", "initial")
+    st.session_state.setdefault("upload_reset_counter", 0)
 
-    with st.container(border=True):
-        st.markdown('<p class="cl-section-title">Pilih Foto Struk</p>', unsafe_allow_html=True)
+    def _reset_upload():
+        old_key = st.session_state.pop("upload_key", None)
+        if old_key:
+            st.session_state.pop(f"lines_{old_key}", None)
+        st.session_state.pop("upload_image", None)
+        st.session_state.pop("upload_raw_bytes", None)
+        st.session_state.pop("upload_filename", None)
+        st.session_state.pop("upload_error", None)
+        st.session_state["upload_stage"] = "initial"
+        st.session_state["upload_reset_counter"] += 1
 
-        tab_col1, tab_col2, _ = st.columns([1.35, 1.2, 4.5])
-        with tab_col1:
-            if st.button(
-                "☁️ Upload File",
-                key="tab_btn_upload",
-                type="primary" if st.session_state["upload_tab"] == "upload" else "secondary",
-                use_container_width=True,
-            ):
-                st.session_state["upload_tab"] = "upload"
-                st.rerun()
-        with tab_col2:
-            if st.button(
-                "📷 Kamera",
-                key="tab_btn_kamera",
-                type="primary" if st.session_state["upload_tab"] == "kamera" else "secondary",
-                use_container_width=True,
-            ):
-                st.session_state["upload_tab"] = "kamera"
-                st.rerun()
+    stage = st.session_state["upload_stage"]
+    rc = st.session_state["upload_reset_counter"]
+    max_bytes = 20 * 1024 * 1024
 
-        image, key = None, None
-        max_bytes = 20 * 1024 * 1024
+    if stage == "initial":
+        if st.session_state.get("upload_flash_msg"):
+            st.success(st.session_state.pop("upload_flash_msg"))
+        upload_area = st.empty()
+        with upload_area.container(border=True):
+            st.markdown('<p class="cl-section-title">Pilih Foto Struk</p>', unsafe_allow_html=True)
 
-        if st.session_state["upload_tab"] == "upload":
-            up = st.file_uploader(
-                "Drag & drop struk di sini atau klik untuk memilih file",
-                type=["png", "jpg", "jpeg", "webp"],
-                key="struk_file_uploader",
-                label_visibility="collapsed",
-            )
-            st.markdown(
-                '<div class="cl-info-bar">ℹ️ <span>Format yang didukung: <b>PNG, JPG, WEBP</b> • Ukuran maksimal: <b>20MB</b></span></div>',
-                unsafe_allow_html=True,
-            )
-            if up is not None:
-                ext = up.name.rsplit(".", 1)[-1].lower() if "." in up.name else ""
-                if ext not in {"png", "jpg", "jpeg", "webp"}:
-                    st.error("Format file tidak didukung. Gunakan PNG, JPG, JPEG, atau WEBP.")
-                elif up.size > max_bytes:
-                    st.error(f"Ukuran file ({up.size / (1024 * 1024):.1f} MB) melebihi batas maksimal 20MB.")
-                else:
-                    try:
-                        image = Image.open(up)
-                        key = f"up_{up.name}_{up.size}"
-                    except Exception:
-                        st.error("File gambar tidak dapat dibaca. Pastikan file tidak rusak.")
+            tab_col1, tab_col2, _ = st.columns([1.35, 1.2, 4.5])
+            with tab_col1:
+                if st.button(
+                    "☁️ Upload File",
+                    key="tab_btn_upload",
+                    type="primary" if st.session_state["upload_tab"] == "upload" else "secondary",
+                    use_container_width=True,
+                ):
+                    st.session_state["upload_tab"] = "upload"
+                    st.rerun()
+            with tab_col2:
+                if st.button(
+                    "📷 Kamera",
+                    key="tab_btn_kamera",
+                    type="primary" if st.session_state["upload_tab"] == "kamera" else "secondary",
+                    use_container_width=True,
+                ):
+                    st.session_state["upload_tab"] = "kamera"
+                    st.rerun()
 
-        elif st.session_state["upload_tab"] == "kamera":
-            st.markdown(
-                """
-                <div class="cl-cam-prompt">
-                    <p class="cl-cam-prompt-title">Arahkan kamera ke struk belanja</p>
-                    <p class="cl-cam-prompt-sub">Pastikan seluruh struk terlihat dengan jelas</p>
+            if st.session_state["upload_tab"] == "upload":
+                up = st.file_uploader(
+                    "Drag & drop struk di sini atau klik untuk memilih file",
+                    type=["png", "jpg", "jpeg", "webp"],
+                    key=f"struk_file_uploader_{rc}",
+                    label_visibility="collapsed",
+                )
+                st.markdown(
+                    '<div class="cl-info-bar">ℹ️ <span>Format yang didukung: <b>PNG, JPG, WEBP</b> • Ukuran maksimal: <b>20MB</b></span></div>',
+                    unsafe_allow_html=True,
+                )
+                if up is not None:
+                    ext = up.name.rsplit(".", 1)[-1].lower() if "." in up.name else ""
+                    if ext not in {"png", "jpg", "jpeg", "webp"}:
+                        st.session_state["upload_error"] = "Format file tidak didukung. Gunakan PNG, JPG, JPEG, atau WEBP."
+                        st.session_state["upload_stage"] = "error"
+                        st.rerun()
+                    elif up.size > max_bytes:
+                        st.session_state["upload_error"] = f"Ukuran file ({up.size / (1024 * 1024):.1f} MB) melebihi batas maksimal 20MB."
+                        st.session_state["upload_stage"] = "error"
+                        st.rerun()
+                    else:
+                        upload_area.empty()
+                        st.session_state["upload_raw_bytes"] = up.getvalue()
+                        st.session_state["upload_filename"] = up.name
+                        st.session_state["upload_key"] = f"up_{up.name}_{up.size}"
+                        st.session_state["upload_stage"] = "processing"
+                        st.rerun()
+
+            elif st.session_state["upload_tab"] == "kamera":
+                cam_col_left, cam_col_right = st.columns([4, 6], gap="large")
+                with cam_col_left:
+                    cam = st.camera_input(
+                        "Foto struk",
+                        key=f"struk_camera_input_{rc}",
+                        label_visibility="collapsed",
+                    )
+                with cam_col_right:
+                    st.markdown(
+                        """
+                        <div style="padding-top: 0.75rem;">
+                            <div style="margin-bottom: 0.6rem;">
+                                <span id="cl-cam-status-badge" class="cl-cam-status" style="margin:0; background:#fef3c7; color:#d97706;">
+                                    <span id="cl-cam-status-dot" class="cl-cam-status-dot" style="background:#f59e0b;"></span>
+                                    <span id="cl-cam-status-text">Menunggu izin kamera...</span>
+                                </span>
+                            </div>
+                            <p class="cl-cam-inst-title">Arahkan kamera ke struk belanja</p>
+                            <p class="cl-cam-inst-sub">Pastikan seluruh struk terlihat dengan jelas</p>
+                            <div class="cl-cam-tips">
+                                <div class="cl-cam-tip-item">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+                                        <path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/>
+                                        <line x1="9" y1="12" x2="15" y2="12"/>
+                                    </svg>
+                                    <p class="cl-cam-tip-text">Posisikan struk di tengah</p>
+                                </div>
+                                <div class="cl-cam-tip-item">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+                                        <circle cx="12" cy="12" r="4"/>
+                                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                                    </svg>
+                                    <p class="cl-cam-tip-text">Pastikan pencahayaan cukup</p>
+                                </div>
+                                <div class="cl-cam-tip-item">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+                                        <circle cx="12" cy="12" r="9"/>
+                                        <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
+                                    </svg>
+                                    <p class="cl-cam-tip-text">Hindari bayangan dan blur</p>
+                                </div>
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                    st.markdown(
+                        """
+                        <style>
+                        div[data-testid="stColumn"]:nth-of-type(2) button[kind="primary"] {
+                            background-color: #2563EB !important;
+                            color: #ffffff !important;
+                            border: none !important;
+                            border-radius: 999px !important;
+                            padding: 0.65rem 1.75rem !important;
+                            font-weight: 600 !important;
+                            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+                        }
+                        div[data-testid="stColumn"]:nth-of-type(2) button[kind="primary"]:hover {
+                            background-color: #1d4ed8 !important;
+                            color: #ffffff !important;
+                        }
+                        </style>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                    import streamlit.components.v1 as components
+                    components.html(
+                        """
+                        <script>
+                        (function() {
+                            const doc = window.parent.document;
+                            function updateCamStatus() {
+                                const badge = doc.getElementById('cl-cam-status-badge');
+                                const dot = doc.getElementById('cl-cam-status-dot');
+                                const txt = doc.getElementById('cl-cam-status-text');
+                                if (!badge || !dot || !txt) return;
+                                const vid = doc.querySelector('[data-testid="stCameraInput"] video');
+                                const ready = vid && vid.srcObject && vid.readyState >= 2;
+                                if (ready) {
+                                    badge.style.background = '#ecfdf5';
+                                    badge.style.color = '#059669';
+                                    dot.style.background = '#10b981';
+                                    txt.textContent = 'Kamera siap';
+                                } else {
+                                    badge.style.background = '#fef3c7';
+                                    badge.style.color = '#d97706';
+                                    dot.style.background = '#f59e0b';
+                                    txt.textContent = 'Menunggu izin kamera...';
+                                }
+                            }
+                            updateCamStatus();
+                            setInterval(updateCamStatus, 400);
+                        })();
+                        </script>
+                        """,
+                        height=0,
+                    )
+                    st.markdown('<div style="height: 1rem;"></div>', unsafe_allow_html=True)
+                    _, btn_mid, _ = st.columns([1.2, 2, 1.2])
+                    with btn_mid:
+                        if st.button("📷 Ambil Foto", key=f"btn_ambil_foto_{rc}", type="primary", use_container_width=True):
+                            import streamlit.components.v1 as components
+                            components.html(
+                                """
+                                <script>
+                                (function() {
+                                    const doc = window.parent.document;
+                                    const frame = doc.querySelector('[data-testid="stCameraInput"] > div > div:first-child');
+                                    let overlay = doc.getElementById('cl-cam-countdown');
+                                    if (frame && !overlay) {
+                                        frame.style.position = 'relative';
+                                        overlay = doc.createElement('div');
+                                        overlay.id = 'cl-cam-countdown';
+                                        overlay.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.45);color:#ffffff;font-family:Syne,sans-serif;font-size:4.5rem;font-weight:800;z-index:20;pointer-events:none;border-radius:14px;';
+                                        frame.appendChild(overlay);
+                                    }
+                                    let sec = 3;
+                                    if (overlay) overlay.textContent = sec;
+                                    const timer = setInterval(function() {
+                                        sec -= 1;
+                                        if (sec > 0) {
+                                            if (overlay) overlay.textContent = sec;
+                                        } else {
+                                            clearInterval(timer);
+                                            if (overlay) overlay.remove();
+                                            doc.querySelector('[data-testid="stCameraInput"] button')?.click();
+                                        }
+                                    }, 1000);
+                                })();
+                                </script>
+                                """,
+                                height=0,
+                            )
+                    st.markdown(
+                        """
+                        <style>
+                        div[data-testid="stColumn"]:nth-of-type(2) button[kind="primary"] {
+                            background-color: #2563EB !important;
+                            color: #ffffff !important;
+                            border: none !important;
+                            border-radius: 999px !important;
+                            padding: 0.65rem 1.75rem !important;
+                            font-weight: 600 !important;
+                            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+                        }
+                        div[data-testid="stColumn"]:nth-of-type(2) button[kind="primary"]:hover {
+                            background-color: #1d4ed8 !important;
+                            color: #ffffff !important;
+                        }
+                        </style>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                st.markdown('<hr class="cl-cam-divider">', unsafe_allow_html=True)
+                st.markdown(
+                    '<div class="cl-info-bar" style="margin-top:0;">ℹ️ <span>Format yang didukung: <b>PNG, JPG, WEBP</b> • Ukuran maksimal: <b>20MB</b></span></div>',
+                    unsafe_allow_html=True,
+                )
+                if cam is not None:
+                    upload_area.empty()
+                    raw_bytes = cam.getvalue()
+                    st.session_state["upload_raw_bytes"] = raw_bytes
+                    st.session_state["upload_filename"] = "foto_kamera.jpg"
+                    st.session_state["upload_key"] = f"cam_{cam.size}_{hash(raw_bytes)}"
+                    st.session_state["upload_stage"] = "processing"
+                    st.rerun()
+
+    elif stage == "processing":
+        import io
+        import time
+        raw_bytes = st.session_state.get("upload_raw_bytes", b"")
+        filename = st.session_state.get("upload_filename", "struk")
+        key = st.session_state.get("upload_key", "")
+        loading_slot = st.empty()
+
+        def _render_loading(title_text, pct):
+            loading_slot.markdown(
+                f"""
+                <div class="cl-loading-card">
+                    <p class="cl-loading-title">{title_text}</p>
+                    <p class="cl-loading-file">📄 {filename}</p>
+                    <div class="cl-progress-track">
+                        <div class="cl-progress-fill" style="width: {pct}%;"></div>
+                    </div>
+                    <p class="cl-progress-pct">{pct}%</p>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            cam = st.camera_input(
-                "Foto struk",
-                key="struk_camera_input",
-                label_visibility="collapsed",
-            )
-            st.markdown(
-                '<div class="cl-info-bar">ℹ️ <span>Pastikan pencahayaan cukup dan gambar tidak blur untuk hasil terbaik.</span></div>',
-                unsafe_allow_html=True,
-            )
-            if cam is not None:
-                try:
-                    image = Image.open(cam)
-                    key = f"cam_{cam.size}_{hash(cam.getvalue())}"
-                except Exception:
-                    st.error("Hasil foto kamera tidak dapat dibaca. Silakan ambil ulang.")
 
-    if image is not None:
-        st.divider()
-        col_img, col_res = st.columns([1, 2.3])
-        with col_img:
-            st.image(image, caption="Struk", use_container_width=True)
-        with col_res:
+        total = max(len(raw_bytes), 1)
+        chunk_size = max(total // 20, 4096)
+        buf = io.BytesIO()
+        offset = 0
+        _render_loading("Mengunggah foto struk...", 0)
+        while offset < len(raw_bytes):
+            chunk = raw_bytes[offset : offset + chunk_size]
+            buf.write(chunk)
+            offset += len(chunk)
+            pct = min(int(offset * 100 / total), 100)
+            _render_loading("Mengunggah foto struk...", pct)
+            time.sleep(0.03)
+        _render_loading("Mengunggah foto struk...", 100)
+
+        _render_loading("Memindai dan mengklasifikasikan struk...", 100)
+        try:
+            buf.seek(0)
+            image = Image.open(buf)
             ocr_key = f"lines_{key}"
             if ocr_key not in st.session_state:
-                try:
-                    with st.spinner("Membaca struk..."):
-                        st.session_state[ocr_key] = read_receipt(image)
-                except ImportError:
-                    st.error("EasyOCR belum terpasang. Jalankan: pip install easyocr")
-                    st.stop()
-            lines, raw = st.session_state[ocr_key]
-            lines = normalize_lines(lines)  # rapikan salah baca OCR umum sebelum diparse
-            items = parse_items(lines)
-            if show_raw:
-                with st.expander("🐞 Debug OCR", expanded=True):
-                    cut = footer_start(lines)
-                    st.caption(f"{len(raw)} deteksi → {len(lines)} baris. "
-                               + (f"Footer terdeteksi mulai baris #{cut}, baris itu dan setelahnya diabaikan."
-                                  if cut is not None else "Footer tidak terdeteksi, semua baris dipakai."))
-                    st.text_area("Teks lengkap (baris gabungan, setelah dirapikan)",
-                                 "\n".join(f"{i:>3}{' ✂' if i == cut else '  '} {t}" for i, t in enumerate(lines)),
-                                 height=260)
-                    st.dataframe(pd.DataFrame(
-                        [{"teks": t, "conf": round(float(c), 3), "x": int(b[0][0]), "y": int(b[0][1])}
-                         for b, t, c in raw]), use_container_width=True)
-            elif not items:
-                st.text_area("Teks mentah OCR (untuk pengecekan)", "\n".join(lines), height=220)
-            show_result(items, bundle, ambang, f"{key}_{mode}")
+                st.session_state[ocr_key] = read_receipt(image)
+            st.session_state["upload_image"] = image
+            st.session_state["upload_stage"] = "result"
+            st.rerun()
+        except ImportError:
+            st.session_state["upload_error"] = "EasyOCR belum terpasang. Jalankan: pip install easyocr"
+            st.session_state["upload_stage"] = "error"
+            st.rerun()
+        except Exception:
+            st.session_state["upload_error"] = "File gambar tidak dapat dibaca atau dipindai. Pastikan gambar struk jelas dan tidak rusak."
+            st.session_state["upload_stage"] = "error"
+            st.rerun()
+
+    elif stage == "error":
+        st.error(st.session_state.get("upload_error", "Terjadi kesalahan saat mengunggah atau memindai struk."))
+        if st.button("🔄 Coba Lagi", key="btn_retry_upload", type="primary"):
+            _reset_upload()
+            st.rerun()
+
+    elif stage == "result":
+        image = st.session_state.get("upload_image")
+        key = st.session_state.get("upload_key")
+        if image is None or not key:
+            _reset_upload()
+            st.rerun()
+
+        @st.dialog("⚠️ Simpan struk ke histori?")
+        def _confirm_reupload():
+            st.warning("Apakah Anda ingin menyimpan struk ini ke histori sebelum mengunggah struk baru?")
+            c_ya, c_tidak = st.columns(2)
+            with c_ya:
+                if st.button("Ya", key="dlg_save_yes", type="primary", use_container_width=True):
+                    res_key = f"{key}_{mode}"
+                    df_cur = st.session_state.get(f"df_{res_key}")
+                    tgl_cur = st.session_state.get(f"tgl_{res_key}")
+                    if df_cur is not None and not df_cur.empty:
+                        riw = st.session_state.setdefault("riwayat", {})
+                        tgl_str = tgl_cur.isoformat() if tgl_cur else date.today().isoformat()
+                        riw[res_key] = df_cur[["item", "kategori", "jenis", "harga"]].assign(
+                            struk=str(res_key)[:40], tanggal=tgl_str
+                        )
+                        save_struk(res_key, riw[res_key])
+                    st.session_state["upload_flash_msg"] = "✅ Struk tersimpan di histori."
+                    _reset_upload()
+                    st.rerun()
+            with c_tidak:
+                if st.button("Tidak", key="dlg_save_no", type="secondary", use_container_width=True):
+                    _reset_upload()
+                    st.rerun()
+
+        @st.dialog("Preview Foto Struk", width="large")
+        def _zoom_struk():
+            st.image(image, use_container_width=True)
+
+        with st.container(border=True):
+            h_left, h_right = st.columns([3.5, 1.3], vertical_alignment="center")
+            with h_left:
+                st.markdown(
+                    '<h3 style="font-family:\'Syne\',sans-serif; font-weight:700; font-size:1.3rem; color:#0B1F4B; margin:0;">Hasil Pemindaian dan Klasifikasi Kategori</h3>',
+                    unsafe_allow_html=True,
+                )
+            with h_right:
+                if st.button("🔄 Upload Ulang Struk", key="btn_reupload_top", type="secondary", use_container_width=True):
+                    _confirm_reupload()
+
+            st.markdown('<div style="height:0.65rem;"></div>', unsafe_allow_html=True)
+            col_img, col_res = st.columns([0.35, 0.65], gap="large")
+            with col_img:
+                st.image(image, use_container_width=True)
+                if st.button("🔍 Perbesar Foto", key="btn_zoom_struk", type="secondary", use_container_width=True):
+                    _zoom_struk()
+                st.markdown(
+                    '<p style="text-align:center; font-family:\'Poppins\',sans-serif; font-size:0.78rem; color:#64748B; margin:0.25rem 0 0 0;">Preview struk</p>',
+                    unsafe_allow_html=True,
+                )
+            with col_res:
+                st.markdown(
+                    '<div style="margin-bottom:0.75rem;"><span style="display:inline-flex; align-items:center; gap:0.4rem; background:#DCFCE7; color:#166534; font-family:\'Poppins\',sans-serif; font-size:0.82rem; font-weight:600; padding:0.3rem 0.85rem; border-radius:999px;">✅ Berhasil dipindai</span></div>',
+                    unsafe_allow_html=True,
+                )
+                ocr_key = f"lines_{key}"
+                lines, raw = st.session_state[ocr_key]
+                lines = normalize_lines(lines)  # rapikan salah baca OCR umum sebelum diparse
+                items = parse_items(lines)
+
+                # Bedakan foto bukan struk vs struk buram/tidak terbaca vs berhasil sebagian
+                receipt_kw = ("total", "subtotal", "tunai", "kembalian", "kasir", "struk", "rp", "qty", "harga", "diskon")
+                joined_lower = " ".join(lines).lower()
+                has_receipt_signal = (
+                    len(lines) >= 3
+                    or any(k in joined_lower for k in receipt_kw)
+                    or any(c.isdigit() for c in joined_lower)
+                )
+                manual_mode = st.session_state.get(f"manual_{key}", False)
+
+                if len(items) == 0 and not manual_mode:
+                    if len(raw) == 0 or not has_receipt_signal:
+                        # 1. Foto bukan struk (Invalid Receipt)
+                        st.markdown(
+                            """
+                            <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:16px; padding:1.5rem; margin-bottom:1rem;">
+                                <div style="font-size:1.75rem; margin-bottom:0.4rem;">🖼️</div>
+                                <h3 style="font-family:'Syne',sans-serif; color:#991b1b; margin:0 0 0.4rem 0; font-size:1.15rem;">
+                                    Foto tidak dikenali sebagai struk
+                                </h3>
+                                <p style="font-family:'Poppins',sans-serif; color:#7f1d1d; font-size:0.9rem; margin:0; line-height:1.5;">
+                                    CartLens hanya dapat memindai foto struk belanja. Silakan unggah foto struk yang ingin dicatat.
+                                </p>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                        b1, b2, _ = st.columns([1.4, 1.4, 2])
+                        with b1:
+                            if st.button("📤 Upload Ulang", key=f"inv_reup_{key}", type="primary", use_container_width=True):
+                                _reset_upload()
+                                st.session_state["upload_tab"] = "upload"
+                                st.rerun()
+                        with b2:
+                            if st.button("📷 Ambil Foto", key=f"inv_cam_{key}", type="secondary", use_container_width=True):
+                                _reset_upload()
+                                st.session_state["upload_tab"] = "kamera"
+                                st.rerun()
+                    else:
+                        # 2. Foto struk buram atau tidak terbaca (OCR Failed)
+                        st.markdown(
+                            """
+                            <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:16px; padding:1.5rem; margin-bottom:1rem;">
+                                <div style="font-size:1.75rem; margin-bottom:0.4rem;">⚠️</div>
+                                <h3 style="font-family:'Syne',sans-serif; color:#92400e; margin:0 0 0.4rem 0; font-size:1.15rem;">
+                                    Struk belum terbaca dengan jelas
+                                </h3>
+                                <p style="font-family:'Poppins',sans-serif; color:#78350f; font-size:0.9rem; margin:0 0 0.65rem 0; line-height:1.5;">
+                                    Foto struk berhasil diterima, namun teks belum bisa dikenali. Coba perbaiki:
+                                </p>
+                                <ul style="font-family:'Poppins',sans-serif; color:#78350f; font-size:0.85rem; margin:0; padding-left:1.2rem; line-height:1.6;">
+                                    <li>Pastikan pencahayaan cukup dan merata</li>
+                                    <li>Fokuskan kamera agar teks struk tidak blur</li>
+                                    <li>Posisikan struk lurus di tengah frame</li>
+                                </ul>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                        b1, b2, _ = st.columns([1.4, 1.4, 2])
+                        with b1:
+                            if st.button("📷 Foto Ulang", key=f"blur_cam_{key}", type="primary", use_container_width=True):
+                                _reset_upload()
+                                st.session_state["upload_tab"] = "kamera"
+                                st.rerun()
+                        with b2:
+                            if st.button("✏️ Input Manual", key=f"blur_manual_{key}", type="secondary", use_container_width=True):
+                                st.session_state[f"manual_{key}"] = True
+                                st.rerun()
+                        if lines:
+                            with st.expander("Detail OCR", expanded=False):
+                                st.text_area("Teks mentah OCR", "\n".join(lines), height=180, key=f"raw_exp_{key}")
+                else:
+                    # 3. Sebagian item berhasil terbaca (Partial OCR) atau 4. OCR berhasil
+                    avg_conf = sum(float(c) for _, _, c in raw) / len(raw) if raw else 1.0
+                    if len(items) > 0 and avg_conf < 0.65 and len(lines) > len(items) * 4:
+                        st.info(
+                            f"ℹ️ **Pemindaian berhasil sebagian** — {len(items)} item berhasil dikenali. "
+                            "Kamu dapat menambah atau mengoreksi item secara manual di bawah."
+                        )
+                    if show_raw:
+                        with st.expander("🐞 Detail OCR", expanded=False):
+                            cut = footer_start(lines)
+                            st.caption(f"{len(raw)} deteksi → {len(lines)} baris. "
+                                       + (f"Footer terdeteksi mulai baris #{cut}, baris itu dan setelahnya diabaikan."
+                                          if cut is not None else "Footer tidak terdeteksi, semua baris dipakai."))
+                            st.text_area("Teks lengkap (baris gabungan, setelah dirapikan)",
+                                         "\n".join(f"{i:>3}{' ✂' if i == cut else '  '} {t}" for i, t in enumerate(lines)),
+                                         height=260)
+                            st.dataframe(pd.DataFrame(
+                                [{"teks": t, "conf": round(float(c), 3), "x": int(b[0][0]), "y": int(b[0][1])}
+                                 for b, t, c in raw]), use_container_width=True)
+                    show_result(items, bundle, ambang, f"{key}_{mode}")
 
 
 # ------------------------------ UI ------------------------------
@@ -1070,4 +1627,51 @@ pg = st.navigation([
     st.Page(page_insight, title="Insight", icon="💡"),
     st.Page(page_history_bulanan, title="History Bulanan", icon="📅"),
 ])
+
+prev_page = st.session_state.get("last_page_title")
+if (
+    prev_page == "Upload Struk"
+    and pg.title != "Upload Struk"
+    and st.session_state.get("upload_stage") == "result"
+):
+    @st.dialog("⚠️ Simpan struk ke histori?")
+    def _confirm_leave_upload():
+        st.warning("Apakah Anda ingin menyimpan struk ini ke histori sebelum berpindah halaman?")
+        c_ya, c_tidak = st.columns(2)
+        with c_ya:
+            if st.button("Ya", key="nav_dlg_yes", type="primary", use_container_width=True):
+                u_key = st.session_state.get("upload_key")
+                u_mode = st.session_state.get("cfg_mode", "cadangan")
+                res_key = f"{u_key}_{u_mode}"
+                df_cur = st.session_state.get(f"df_{res_key}")
+                tgl_cur = st.session_state.get(f"tgl_{res_key}")
+                if df_cur is not None and not df_cur.empty:
+                    riw = st.session_state.setdefault("riwayat", {})
+                    tgl_str = tgl_cur.isoformat() if tgl_cur else date.today().isoformat()
+                    riw[res_key] = df_cur[["item", "kategori", "jenis", "harga"]].assign(
+                        struk=str(res_key)[:40], tanggal=tgl_str
+                    )
+                    save_struk(res_key, riw[res_key])
+                if u_key:
+                    st.session_state.pop(f"lines_{u_key}", None)
+                for k in ("upload_key", "upload_image", "upload_raw_bytes", "upload_filename", "upload_error"):
+                    st.session_state.pop(k, None)
+                st.session_state["upload_stage"] = "initial"
+                st.session_state["upload_reset_counter"] = st.session_state.get("upload_reset_counter", 0) + 1
+                st.toast("✅ Struk tersimpan di histori.")
+                st.rerun()
+        with c_tidak:
+            if st.button("Tidak", key="nav_dlg_no", type="secondary", use_container_width=True):
+                u_key = st.session_state.get("upload_key")
+                if u_key:
+                    st.session_state.pop(f"lines_{u_key}", None)
+                for k in ("upload_key", "upload_image", "upload_raw_bytes", "upload_filename", "upload_error"):
+                    st.session_state.pop(k, None)
+                st.session_state["upload_stage"] = "initial"
+                st.session_state["upload_reset_counter"] = st.session_state.get("upload_reset_counter", 0) + 1
+                st.rerun()
+
+    _confirm_leave_upload()
+
+st.session_state["last_page_title"] = pg.title
 pg.run()
