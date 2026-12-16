@@ -1743,6 +1743,10 @@ st.markdown(
     [data-testid="stNumberInput"] input {
         background-color: #ffffff !important;
     }
+    [data-testid="stExpander"] details,
+    [data-testid="stExpanderDetails"] {
+        background-color: #ffffff !important;
+    }
     .st-key-settings_popover {
         position: fixed;
         bottom: 1rem;
