@@ -400,6 +400,59 @@ def page_history_bulanan():
     if semua.empty:
         st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
         return
+    # Format nama bulan: "2026-12" -> "Desember 2026"
+    nama_bulan = {
+        "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
+        "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
+        "09": "September", "10": "Oktober", "11": "November", "12": "Desember",
+    }
+
+    def _fmt_bulan(ym: str) -> str:
+        parts = str(ym).split("-")
+        if len(parts) == 2 and parts[1] in nama_bulan:
+            return f"{nama_bulan[parts[1]]} {parts[0]}"
+        return str(ym)
+        
+    # --- MULAI OPSI 2 (Judul Banner + Filter Bulan Sejajar) ---
+    col_head, col_filter = st.columns([2.6, 1], vertical_alignment="center")
+    with col_head:
+        st.markdown(
+            """
+            <div style="
+                background: linear-gradient(90deg, #f7f1e6 0%, #fcf9f2 100%);
+                border-left: 5px solid #642c33;
+                border-radius: 10px;
+                padding: 14px 20px;
+            ">
+                <h1 style="
+                    font-family: 'Syne', sans-serif;
+                    font-size: 2.15rem;
+                    font-weight: 700;
+                    color: #642c33;
+                    margin: 0;
+                    line-height: 1.15;
+                ">History Bulanan</h1>
+                <p style="
+                    font-family: 'Tenor Sans', sans-serif;
+                    font-size: 0.95rem;
+                    color: #5c4b42;
+                    margin: 4px 0 0 0;
+                    letter-spacing: 0.02em;
+                ">Rekapitulasi transaksi & analisis kategori pengeluaran</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with col_filter:
+        pilih = st.selectbox(
+            "Pilih Periode",
+            bulan,
+            index=len(bulan) - 1,
+            format_func=_fmt_bulan,
+            key="hist_bulan",
+        )
+    # --- SELESAI OPSI 2 ---
+
     #untuk format lebelnya lebih rapi    
     kategori_label = {
         "makanan_minuman": "Makanan & Minuman",
