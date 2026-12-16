@@ -101,16 +101,25 @@ CSS = """
   font-weight:800;font-size:12px;padding:2px 8px;border-radius:6px;opacity:.85}
 .cl-kosong{text-align:center;color:#999;padding:18px 0}
 .cl-mat{background-size:100% 100%;background-repeat:no-repeat;background-position:center;padding:72px 44px 76px;max-width:440px;margin:0 auto;border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.cl-judul-logo{height:76px;width:auto;display:block;margin:-10px 0 8px;image-rendering:pixelated}
+[data-testid="stMainBlockContainer"]{padding-top:2.2rem !important}
+.cl-struk-logo{height:38px;width:auto;display:inline-block;vertical-align:middle;margin-bottom:2px;image-rendering:pixelated}
 </style>
 """
 
 
-_MAT_PATH = Path(__file__).resolve().parents[1] / "assets" / "gingham_receipt_mat.jpg"
+_ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
+_MAT_PATH = _ASSETS_DIR / "gingham_receipt_mat.jpg"
+_LOGO_PATH = _ASSETS_DIR / "cartlens_pixel_lace.png"
 
 
 @st.cache_data
-def _mat_uri(mtime: float) -> str:
-    return "data:image/jpeg;base64," + base64.b64encode(_MAT_PATH.read_bytes()).decode("ascii")
+def _asset_data_uri(path_str: str, mime: str, mtime: float) -> str:
+    return f"data:{mime};base64," + base64.b64encode(Path(path_str).read_bytes()).decode("ascii")
+
+
+def _asset_uri(p: Path, mime: str) -> str:
+    return _asset_data_uri(str(p), mime, p.stat().st_mtime) if p.exists() else ""
 
 
 def _zigzag(gigi: int = 22) -> str:
@@ -150,9 +159,11 @@ def struk_html(items, no, tanggal, kategori=None, selesai=False) -> str:
         isi = "".join(baris)
     cap = '<div class="cl-cap">TERANALISIS ✓</div>' if selesai and items else ""
     n = sum(int(i["qty"]) for i in items)
+    logo_uri = _asset_uri(_LOGO_PATH, "image/png")
+    logo_html = f'<img class="cl-struk-logo" src="{logo_uri}" alt="CartLens">' if logo_uri else "🛒 CartLens"
     struk = (
         f'<div class="cl-struk" style="clip-path:{_zigzag()}">{cap}'
-        '<div class="cl-logo">🛒 CartLens</div><div class="cl-tag">buat struk secara interaktif</div>'
+        f'<div class="cl-logo">{logo_html}</div><div class="cl-tag">buat struk secara interaktif</div>'
         '<hr class="cl-garis">'
         f'<div class="cl-meta"><span>No. {no:04d}</span><span>{html.escape(str(tanggal))}</span></div>'
         '<div class="cl-meta"><span>Kasir: Caren Cat-Lens</span><span>Meja: 15</span></div>'
@@ -163,8 +174,8 @@ def struk_html(items, no, tanggal, kategori=None, selesai=False) -> str:
         f'<div class="cl-no">{no:07d}</div>'
         f'<div class="cl-pesan">{PESAN[(no + len(items)) % len(PESAN)]}</div></div>'
     )
-    if _MAT_PATH.exists():
-        mat = _mat_uri(_MAT_PATH.stat().st_mtime)
+    mat = _asset_uri(_MAT_PATH, "image/jpeg")
+    if mat:
         return f'<div class="cl-mat" style="background-image:url(\'{mat}\')">{struk}</div>'
     return struk
 
@@ -193,7 +204,11 @@ def main():
     except st.errors.StreamlitAPIException:
         pass
     st.markdown(CSS, unsafe_allow_html=True)
-    st.title("🛒 CartLens", anchor=False)
+    logo_uri = _asset_uri(_LOGO_PATH, "image/png")
+    if logo_uri:
+        st.markdown(f'<img class="cl-judul-logo" src="{logo_uri}" alt="CartLens">', unsafe_allow_html=True)
+    else:
+        st.title("🛒 CartLens", anchor=False)
     st.caption("Catat belanjaanmu, biar CartLens yang pilah kategori dan kebutuhannya.")
 
     st.session_state.setdefault("cfg_mode", "cadangan" if MODE_AWAL == "cadangan" else "kelas")
