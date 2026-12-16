@@ -400,18 +400,6 @@ def page_history_bulanan():
     if semua.empty:
         st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
         return
-    # Format nama bulan: "2026-12" -> "Desember 2026"
-    nama_bulan = {
-        "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
-        "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
-        "09": "September", "10": "Oktober", "11": "November", "12": "Desember",
-    }
-
-    def _fmt_bulan(ym: str) -> str:
-        parts = str(ym).split("-")
-        if len(parts) == 2 and parts[1] in nama_bulan:
-            return f"{nama_bulan[parts[1]]} {parts[0]}"
-        return str(ym)
         
     # --- MULAI OPSI 2 (Judul Banner + Filter Bulan Sejajar) ---
     col_head, col_filter = st.columns([2.6, 1], vertical_alignment="center")
