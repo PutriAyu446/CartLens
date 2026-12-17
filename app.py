@@ -266,10 +266,16 @@ def _tampil_budget_item(data, penghasilan):
             with col:
                 with st.container(border=True):
                     st.metric(nama, rp(nilai), f"{pct:.0f}% / {batas}% {ket}", delta_color="off")
-                    st.progress(float(min(max(pct / batas, 0.0), 1.0)))
+                    fill_pct = float(min(max(pct / batas, 0.0), 1.0)) * 100.0
                     st.markdown(
-                        f'<div style="display:flex;justify-content:space-between;font-size:12px;color:#666;margin-top:-8px;">'
-                        f'<span>Sekarang: <b>{pct:.0f}%</b></span><span>Penuh: <b>{batas}%</b></span></div>',
+                        f'<div style="margin-top:6px;">'
+                        f'<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:4px;">'
+                        f'<span style="color:#666;">Sekarang: <b>{pct:.0f}%</b></span>'
+                        f'<span style="color:#dfb85c;font-weight:700;font-size:14px;">{batas}%</span>'
+                        f'</div>'
+                        f'<div style="width:100%;height:8px;background-color:#e5e7eb;border-radius:999px;overflow:hidden;">'
+                        f'<div style="width:{fill_pct:.1f}%;height:100%;background-color:#dfb85c;border-radius:999px;"></div>'
+                        f'</div></div>',
                         unsafe_allow_html=True,
                     )
         st.caption("“Sisa uang” = penghasilan dikurangi pengeluaran yang tercatat. Angkanya baru mendekati tabungan "
