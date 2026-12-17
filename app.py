@@ -281,8 +281,26 @@ def _tampil_budget_item(data, penghasilan):
         st.caption("“Sisa uang” = penghasilan dikurangi pengeluaran yang tercatat. Angkanya baru mendekati tabungan "
                    "sungguhan kalau semua pengeluaran bulan itu sudah tersimpan.")
     with st.container(border=True):
-        st.bar_chart(pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
-                                "Tabungan (Sisa uang)": max(r["sisa"], 0)}))
+        try:
+            import altair as alt
+            df_chart = pd.DataFrame({
+                "kelompok": ["Kebutuhan", "Keinginan", "Tabungan (Sisa uang)"],
+                "jumlah": [r["kebutuhan"], r["keinginan"], max(r["sisa"], 0)],
+            })
+            bar = (
+                alt.Chart(df_chart)
+                .mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6)
+                .encode(
+                    x=alt.X("kelompok:N", title="Kategori", sort=None, axis=alt.Axis(labelAngle=0)),
+                    y=alt.Y("jumlah:Q", title="Jumlah (Rp)"),
+                    tooltip=["kelompok", alt.Tooltip("jumlah:Q", format=",.0f", title="Jumlah (Rp)")],
+                )
+                .properties(height=280)
+            )
+            st.altair_chart(bar, use_container_width=True)
+        except Exception:  # noqa: BLE001
+            st.bar_chart(pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
+                                    "Tabungan (Sisa uang)": max(r["sisa"], 0)}))
 
 
 def _tampil_budget_kating(data, penghasilan):
@@ -1761,7 +1779,9 @@ st.markdown(
     [data-testid="stVerticalBlockBorderWrapper"],
     [data-testid="stVerticalBlockBorderWrapper"] > div,
     [data-testid="stHorizontalBlock"] [data-testid="stMetric"],
-    [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]) {
+    [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]),
+    [data-testid="stVerticalBlock"]:has(> [data-testid="stElementToolbar"] + [data-testid="stVegaLiteChart"]),
+    [data-testid="stVerticalBlock"]:has([data-testid="stVegaLiteChart"]) {
         background-color: #ffffff !important;
         border-radius: 0.5rem;
     }
