@@ -268,7 +268,7 @@ def _tampil_budget_item(data, penghasilan):
                     st.metric(nama, rp(nilai), f"{pct:.0f}% / {batas}% {ket}", delta_color="off")
                     fill_pct = float(min(max(pct / batas, 0.0), 1.0)) * 100.0
                     st.markdown(
-                        f'<div style="margin-top:6px;">'
+                        f'<div style="margin-top:6px;margin-bottom:14px;">'
                         f'<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:4px;">'
                         f'<span style="color:#666;">Sekarang: <b>{pct:.0f}%</b></span>'
                         f'<span style="color:#dfb85c;font-weight:700;font-size:14px;">{batas}%</span>'
