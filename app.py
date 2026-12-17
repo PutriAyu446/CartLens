@@ -283,7 +283,7 @@ def _tampil_budget_item(data, penghasilan):
     with st.container(border=True):
         st.bar_chart(
             pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
-                       "Tabungan (Sisa uang)": max(r["sisa"], 0)}),
+                       "Tabungan": max(r["sisa"], 0)}),
             y_label="Jumlah (Rp)",
         )
 
