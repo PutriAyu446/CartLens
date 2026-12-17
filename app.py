@@ -1761,7 +1761,9 @@ st.markdown(
     [data-testid="stVerticalBlockBorderWrapper"],
     [data-testid="stVerticalBlockBorderWrapper"] > div,
     [data-testid="stHorizontalBlock"] [data-testid="stMetric"],
-    [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]) {
+    [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]),
+    [data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stVegaLiteChart"]),
+    [data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stVegaLiteChart"]) > div {
         background-color: #ffffff !important;
         border-radius: 0.5rem;
     }
