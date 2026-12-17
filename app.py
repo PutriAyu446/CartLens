@@ -261,7 +261,7 @@ def _tampil_budget_item(data, penghasilan):
         cols = st.columns(3)
         info = [("Kebutuhan", r["kebutuhan"], r["persen"]["kebutuhan"], f"batas {BATAS['kebutuhan']}%", BATAS["kebutuhan"]),
                 ("Keinginan", r["keinginan"], r["persen"]["keinginan"], f"batas {BATAS['keinginan']}%", BATAS["keinginan"]),
-                ("Tabungan (Sisa uang)", max(r["sisa"], 0), r["persen"]["nabung"], f"target min. {BATAS['nabung']}%", BATAS["nabung"])]
+                ("Tabungan (Sisa uang)", max(r["sisa"], 0), r["persen"]["nabung"], f"min. {BATAS['nabung']}%", BATAS["nabung"])]
         for col, (nama, nilai, pct, ket, batas) in zip(cols, info):
             with col:
                 with st.container(border=True):
