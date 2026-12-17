@@ -1758,6 +1758,13 @@ st.markdown(
     [data-testid="stProgress"] > div > div > div > div {
         background-color: #c98376 !important;
     }
+    [data-testid="stMetricDelta"] {
+        background-color: #7B9C87 !important;
+        color: #ffffff !important;
+    }
+    [data-testid="stMetricDelta"] svg {
+        color: #ffffff !important;
+    }
     .st-key-settings_popover {
         position: fixed;
         bottom: 1rem;
