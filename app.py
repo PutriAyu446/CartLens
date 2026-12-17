@@ -509,13 +509,12 @@ def page_history_bulanan():
             letter-spacing: 0.02em !important;
         }
 
-        /* Rapikan kartu metric: pertahankan background putih, beri padding & border rapi */
+        /* Rapikan padding teks di dalam kartu metric tanpa membuat kotak ganda */
         [data-testid="stMetric"] {
-            background-color: #ffffff !important;
+            background-color: transparent !important;
             padding: 1rem 1.25rem !important;
-            border-radius: 12px !important;
-            border: 1px solid #ece3d5 !important;
-            box-shadow: 0 2px 6px rgba(100, 44, 51, 0.04) !important;
+            border: none !important;
+            box-shadow: none !important;
         }
 
         /* Agar semua nama kategori tampil utuh dan turun baris otomatis */
