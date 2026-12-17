@@ -259,8 +259,8 @@ def _tampil_budget_item(data, penghasilan):
         getattr(st, a["level"])(a["text"])
     if r["persen"] is not None:
         cols = st.columns(3)
-        info = [("Kebutuhan", r["kebutuhan"], r["persen"]["kebutuhan"], f"batas {BATAS['kebutuhan']}%", BATAS["kebutuhan"]),
-                ("Keinginan", r["keinginan"], r["persen"]["keinginan"], f"batas {BATAS['keinginan']}%", BATAS["keinginan"]),
+        info = [("Kebutuhan", r["kebutuhan"], r["persen"]["kebutuhan"], f"max. {BATAS['kebutuhan']}%", BATAS["kebutuhan"]),
+                ("Keinginan", r["keinginan"], r["persen"]["keinginan"], f"max. {BATAS['keinginan']}%", BATAS["keinginan"]),
                 ("Tabungan (Sisa uang)", max(r["sisa"], 0), r["persen"]["nabung"], f"min. {BATAS['nabung']}%", BATAS["nabung"])]
         for col, (nama, nilai, pct, ket, batas) in zip(cols, info):
             with col:
