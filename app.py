@@ -1756,10 +1756,10 @@ st.markdown(
     [data-testid="stProgress"] [role="progressbar"] > div > div,
     [data-testid="stProgress"] [data-baseweb="progress-bar"] > div > div > div,
     [data-testid="stProgress"] > div > div > div > div {
-        background-color: #c98376 !important;
+        background-color: #dfb85c !important;
     }
     [data-testid="stMetricDelta"] {
-        background-color: #7B9C87 !important;
+        background-color: #dfb85c !important;
         color: #ffffff !important;
     }
     [data-testid="stMetricDelta"] svg {
