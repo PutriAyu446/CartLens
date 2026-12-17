@@ -267,6 +267,11 @@ def _tampil_budget_item(data, penghasilan):
                 with st.container(border=True):
                     st.metric(nama, rp(nilai), f"{pct:.0f}% / {batas}% {ket}", delta_color="off")
                     st.progress(float(min(max(pct / batas, 0.0), 1.0)))
+                    st.markdown(
+                        f'<div style="display:flex;justify-content:space-between;font-size:12px;color:#666;margin-top:-8px;">'
+                        f'<span>Sekarang: <b>{pct:.0f}%</b></span><span>Penuh: <b>{batas}%</b></span></div>',
+                        unsafe_allow_html=True,
+                    )
         st.caption("“Sisa uang” = penghasilan dikurangi pengeluaran yang tercatat. Angkanya baru mendekati tabungan "
                    "sungguhan kalau semua pengeluaran bulan itu sudah tersimpan.")
     st.bar_chart(pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
