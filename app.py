@@ -1756,7 +1756,7 @@ st.markdown(
     [data-testid="stProgress"] [role="progressbar"] > div > div,
     [data-testid="stProgress"] [data-baseweb="progress-bar"] > div > div > div,
     [data-testid="stProgress"] > div > div > div > div {
-        background-color: #cc9966 !important;
+        background-color: #c98376 !important;
     }
     .st-key-settings_popover {
         position: fixed;
