@@ -280,8 +280,9 @@ def _tampil_budget_item(data, penghasilan):
                     )
         st.caption("“Sisa uang” = penghasilan dikurangi pengeluaran yang tercatat. Angkanya baru mendekati tabungan "
                    "sungguhan kalau semua pengeluaran bulan itu sudah tersimpan.")
-    st.bar_chart(pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
-                            "Tabungan (Sisa uang)": max(r["sisa"], 0)}))
+    with st.container(border=True):
+        st.bar_chart(pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
+                                "Tabungan (Sisa uang)": max(r["sisa"], 0)}))
 
 
 def _tampil_budget_kating(data, penghasilan):
@@ -350,33 +351,34 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
     pola["kategori"] = pola["kategori"].map(lambda k: KATEGORI_LABEL.get(k, k))
     pola["pola"] = pola.apply(_klasifikasi_pola, axis=1)
 
-    try:
-        import altair as alt
-        scatter = (
-            alt.Chart(pola)
-            .mark_circle(size=90)
-            .encode(
-                x=alt.X(
-                    "frekuensi:Q",
-                    title="Frekuensi Pembelian (x)",
-                    axis=alt.Axis(tickMinStep=1, format="d"),
-                ),
-                y=alt.Y("rata_nominal:Q", title="Rata-rata Nominal (Rp)"),
-                color=alt.Color("pola:N", title="Pola Kebiasaan"),
-                tooltip=[
-                    "item",
-                    "kategori",
-                    "pola",
-                    "frekuensi",
-                    alt.Tooltip("rata_nominal:Q", format=",.0f", title="Rata-rata (Rp)"),
-                    alt.Tooltip("total_akumulasi:Q", format=",.0f", title="Total (Rp)"),
-                ],
+    with st.container(border=True):
+        try:
+            import altair as alt
+            scatter = (
+                alt.Chart(pola)
+                .mark_circle(size=90)
+                .encode(
+                    x=alt.X(
+                        "frekuensi:Q",
+                        title="Frekuensi Pembelian (x)",
+                        axis=alt.Axis(tickMinStep=1, format="d"),
+                    ),
+                    y=alt.Y("rata_nominal:Q", title="Rata-rata Nominal (Rp)"),
+                    color=alt.Color("pola:N", title="Pola Kebiasaan"),
+                    tooltip=[
+                        "item",
+                        "kategori",
+                        "pola",
+                        "frekuensi",
+                        alt.Tooltip("rata_nominal:Q", format=",.0f", title="Rata-rata (Rp)"),
+                        alt.Tooltip("total_akumulasi:Q", format=",.0f", title="Total (Rp)"),
+                    ],
+                )
+                .properties(height=280)
             )
-            .properties(height=280)
-        )
-        st.altair_chart(scatter, use_container_width=True)
-    except Exception:  # noqa: BLE001
-        st.scatter_chart(pola, x="frekuensi", y="rata_nominal", color="pola")
+            st.altair_chart(scatter, use_container_width=True)
+        except Exception:  # noqa: BLE001
+            st.scatter_chart(pola, x="frekuensi", y="rata_nominal", color="pola")
 
     for _, r in pola.head(10).iterrows():
         with st.container(border=True):
