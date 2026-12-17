@@ -383,7 +383,7 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
         except Exception:  # noqa: BLE001
             st.scatter_chart(pola, x="frekuensi", y="rata_nominal", color="pola")
 
-    for _, r in pola.head(10).iterrows():
+    def _render_kartu_pola(r):
         with st.container(border=True):
             c_nama, c_frek, c_rata, c_tot = st.columns([2.2, 0.8, 1.2, 1.2], vertical_alignment="center")
             with c_nama:
@@ -398,6 +398,14 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
             with c_tot:
                 st.caption("Total")
                 st.markdown(f"**{rp(r['total_akumulasi'])}**")
+
+    for _, r in pola.head(3).iterrows():
+        _render_kartu_pola(r)
+
+    if len(pola) > 3:
+        with st.expander(f"Lihat item lainnya ({len(pola) - 3})"):
+            for _, r in pola.iloc[3:].iterrows():
+                _render_kartu_pola(r)
 
 
 def _get_riwayat_df():
