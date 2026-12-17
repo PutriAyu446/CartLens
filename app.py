@@ -259,13 +259,13 @@ def _tampil_budget_item(data, penghasilan):
         getattr(st, a["level"])(a["text"])
     if r["persen"] is not None:
         cols = st.columns(3)
-        info = [("Kebutuhan", r["kebutuhan"], r["persen"]["kebutuhan"], f"max. {BATAS['kebutuhan']}%", BATAS["kebutuhan"]),
-                ("Keinginan", r["keinginan"], r["persen"]["keinginan"], f"max. {BATAS['keinginan']}%", BATAS["keinginan"]),
-                ("Tabungan (Sisa uang)", max(r["sisa"], 0), r["persen"]["nabung"], f"min. {BATAS['nabung']}%", BATAS["nabung"])]
+        info = [("Kebutuhan", r["kebutuhan"], r["persen"]["kebutuhan"], "batas", BATAS["kebutuhan"]),
+                ("Keinginan", r["keinginan"], r["persen"]["keinginan"], "batas", BATAS["keinginan"]),
+                ("Tabungan (Sisa uang)", max(r["sisa"], 0), r["persen"]["nabung"], "target", BATAS["nabung"])]
         for col, (nama, nilai, pct, ket, batas) in zip(cols, info):
             with col:
                 with st.container(border=True):
-                    st.metric(nama, rp(nilai), f"{pct:.0f}% dari penghasilan ({ket})", delta_color="off")
+                    st.metric(nama, rp(nilai), f"{pct:.0f}% / {batas}% {ket}", delta_color="off")
                     st.progress(float(min(max(pct / batas, 0.0), 1.0)))
         st.caption("“Sisa uang” = penghasilan dikurangi pengeluaran yang tercatat. Angkanya baru mendekati tabungan "
                    "sungguhan kalau semua pengeluaran bulan itu sudah tersimpan.")
