@@ -281,8 +281,11 @@ def _tampil_budget_item(data, penghasilan):
         st.caption("“Sisa uang” = penghasilan dikurangi pengeluaran yang tercatat. Angkanya baru mendekati tabungan "
                    "sungguhan kalau semua pengeluaran bulan itu sudah tersimpan.")
     with st.container(border=True):
-        st.bar_chart(pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
-                                "Tabungan (Sisa uang)": max(r["sisa"], 0)}))
+        st.bar_chart(
+            pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
+                       "Tabungan (Sisa uang)": max(r["sisa"], 0)}),
+            y_label="Jumlah (Rp)",
+        )
 
 
 def _tampil_budget_kating(data, penghasilan):
