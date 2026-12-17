@@ -67,6 +67,31 @@ def save_struk(struk_key: str, df: pd.DataFrame) -> bool:
         return False
 
 
+def load_penghasilan() -> dict[str, int]:
+    """Muat penghasilan bulanan per bulan (YYYY-MM) dari Supabase."""
+    client = _get_client()
+    if client is None:
+        return {}
+    try:
+        res = client.table("penghasilan_bulanan").select("bulan, jumlah").execute()
+        return {str(r["bulan"]): int(r["jumlah"]) for r in (res.data or [])}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def save_penghasilan(bulan: str, jumlah: int) -> bool:
+    """Simpan atau perbarui penghasilan untuk bulan tertentu (YYYY-MM) di Supabase."""
+    client = _get_client()
+    if client is None:
+        return False
+    try:
+        client.table("penghasilan_bulanan").delete().eq("bulan", str(bulan)).execute()
+        client.table("penghasilan_bulanan").insert({"bulan": str(bulan), "jumlah": int(jumlah)}).execute()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def clear_riwayat() -> bool:
     """Hapus semua riwayat di Supabase."""
     client = _get_client()
@@ -77,4 +102,29 @@ def clear_riwayat() -> bool:
         return True
     except Exception as e:  # noqa: BLE001
         st.warning(f"Gagal menyimpan ke Supabase: {e}")
+        return False
+
+
+def load_penghasilan() -> dict[str, int]:
+    """Muat penghasilan bulanan per bulan (YYYY-MM) dari Supabase."""
+    client = _get_client()
+    if client is None:
+        return {}
+    try:
+        res = client.table("penghasilan_bulanan").select("bulan, jumlah").execute()
+        return {str(r["bulan"]): int(r["jumlah"]) for r in (res.data or [])}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def save_penghasilan(bulan: str, jumlah: int) -> bool:
+    """Simpan atau perbarui penghasilan untuk bulan tertentu (YYYY-MM) di Supabase."""
+    client = _get_client()
+    if client is None:
+        return False
+    try:
+        client.table("penghasilan_bulanan").delete().eq("bulan", str(bulan)).execute()
+        client.table("penghasilan_bulanan").insert({"bulan": str(bulan), "jumlah": int(jumlah)}).execute()
+        return True
+    except Exception:  # noqa: BLE001
         return False

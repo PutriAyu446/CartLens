@@ -14,7 +14,7 @@ from insight_utils import budget_kating, cari_anomali
 from receipt_utils import footer_start, group_lines, normalize_lines, parse_items
 
 st.set_page_config(page_title="CartLens", page_icon="🧾", layout="wide")
-from supabase_utils import clear_riwayat, load_riwayat, save_struk
+from supabase_utils import clear_riwayat, load_penghasilan, load_riwayat, save_penghasilan, save_struk
 KOLOM = ["item", "kategori", "jenis", "harga", "keyakinan", "cek"]
 MODE_AWAL = os.environ.get("CARTLENS_MODE", modeling.MODE_DEFAULT)
 KATEGORI_LABEL = {
@@ -694,17 +694,29 @@ def page_insight():
         st.info("Belum ada transaksi tersimpan. Tambahkan struk di menu **Upload Struk** atau **CartLens Struk**.")
         return
 
-    c1, c2 = st.columns(2)
+    saved_map = st.session_state.setdefault("penghasilan_per_bulan", {})
+    c1, c2, c3 = st.columns([1.1, 1.5, 0.7], vertical_alignment="bottom")
     with c1:
         pilih = st.selectbox("Bulan", bulan, index=len(bulan) - 1, key="ins_bulan")
+    saved_val = int(saved_map.get(pilih, 0))
     with c2:
-        penghasilan = st.number_input(
+        penghasilan_input = st.number_input(
             "Penghasilan bulanan (Rp)",
             min_value=0,
             step=100000,
-            key="penghasilan",
+            value=saved_val,
+            key=f"penghasilan_input_{pilih}",
             help="Uang yang kamu terima per bulan. Dasar persentase.",
         )
+    with c3:
+        simpan_gaji = st.button("Simpan", key=f"save_gaji_{pilih}", type="primary", use_container_width=True)
+
+    if simpan_gaji:
+        saved_map[pilih] = int(penghasilan_input)
+        save_penghasilan(pilih, int(penghasilan_input))
+        st.success(f"Penghasilan bulan **{pilih}** tersimpan ({rp(penghasilan_input)}).")
+
+    penghasilan = int(saved_map.get(pilih, penghasilan_input))
     data_bulan = semua[semua["tanggal"].str.startswith(pilih)]
 
     _tampil_budget_item(data_bulan, penghasilan)
@@ -1663,6 +1675,7 @@ st.session_state.setdefault("cfg_ambang", float(modeling.AMBANG_DEFAULT))
 st.session_state.setdefault("cfg_show_raw", False)
 if "riwayat_synced" not in st.session_state:
     st.session_state.setdefault("riwayat", {}).update(load_riwayat())
+    st.session_state.setdefault("penghasilan_per_bulan", {}).update(load_penghasilan())
     st.session_state["riwayat_synced"] = True
 
 import base64
