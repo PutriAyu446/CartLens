@@ -561,6 +561,53 @@ def page_history_bulanan():
             overflow-wrap: break-word !important;
             line-height: 1.25 !important;
         }
+        
+        /* Ubah background kotak selectbox (dropdown) jadi putih */
+        div[data-baseweb="select"] > div {
+            background-color: #ffffff !important;
+            border-color: #e6d8c3 !important;
+            border-radius: 10px !important;
+        }
+        /* Ubah background opsi di dalam menu dropdown */
+        ul[data-baseweb="menu"] {
+            background-color: #ffffff !important;
+        }
+
+        /* Styling tabel HTML putih bersih */
+        .cl-table-wrap {
+            background-color: #ffffff;
+            border: 1px solid #e6d8c3;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+        .cl-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+        }
+        .cl-table th {
+            background-color: #ffffff;
+            color: #642c33;
+            font-weight: 600;
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 2px solid #e6d8c3;
+        }
+        .cl-table td {
+            background-color: #ffffff;
+            color: #2b211c;
+            padding: 10px 14px;
+            border-bottom: 1px solid #f0e8dc;
+        }
+        .cl-table tr:last-child td {
+            border-bottom: none;
+        }
+        .cl-table th.num, .cl-table td.num {
+            text-align: right;
+        }
         </style>
         """,
         unsafe_allow_html=True,
