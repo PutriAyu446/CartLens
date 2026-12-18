@@ -280,7 +280,7 @@ def _tampil_budget_item(data, penghasilan):
                     )
         st.caption("“Sisa uang” = penghasilan dikurangi pengeluaran yang tercatat. Angkanya baru mendekati tabungan "
                    "sungguhan kalau semua pengeluaran bulan itu sudah tersimpan.")
-    with st.container(border=True):
+    with st.container(border=True, key="chart_budget_card"):
         st.bar_chart(
             pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
                        "Tabungan": max(r["sisa"], 0)}),
@@ -1818,6 +1818,7 @@ st.markdown(
     [data-testid="stVerticalBlockBorderWrapper"] > div,
     [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"],
     [data-testid="stHorizontalBlock"] [data-testid="stMetric"],
+    .st-key-chart_budget_card,
     [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]),
     [data-testid="stColumn"] [data-testid="stVerticalBlock"] [data-testid="stVerticalBlock"]:has([data-testid="stVegaLiteChart"]),
     [data-testid="stLayoutWrapper"]:has(> [data-testid="stVegaLiteChart"]) > div,
