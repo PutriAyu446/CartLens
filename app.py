@@ -544,8 +544,11 @@ def page_history_bulanan():
         
         [data-testid="stColumn"]:has([data-testid="stMetric"]),
         [data-testid="column"]:has([data-testid="stMetric"]) {
+            background-color: #ffffff !important;
             border: 1px solid #e6d8c3 !important;
             border-radius: 12px !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
         }
 
         /* Agar semua nama kategori tampil utuh dan turun baris otomatis */
