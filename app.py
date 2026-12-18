@@ -678,12 +678,14 @@ def page_history_bulanan():
                 kat_color_scale = alt.Scale(domain=active_cats, range=active_colors)
                 base_pie = alt.Chart(kat_sum_pie).encode(
                     theta=alt.Theta(field="harga", type="quantitative", stack=True),
+                    order=alt.Order(field="harga", type="quantitative", sort="descending"),
                 )
                 pie_arc = base_pie.mark_arc(innerRadius=52, outerRadius=105, cornerRadius=4, padAngle=0.02).encode(
                     color=alt.Color(
                         field="kategori_label",
                         type="nominal",
                         scale=kat_color_scale,
+                        sort=alt.EncodingSortField(field="harga", order="descending"),
                         legend=alt.Legend(
                             title="Kategori",
                             orient="right",
