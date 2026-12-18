@@ -585,32 +585,43 @@ def page_history_bulanan():
                 import altair as alt
                 kat_sum_pie = kat_sum.copy()
                 kat_sum_pie["persen"] = (kat_sum_pie["harga"] / total_keluar * 100).round(1) if total_keluar else 0.0
+                kat_sum_pie["persen_label"] = kat_sum_pie["persen"].apply(lambda p: f"{p:.1f}%" if p >= 4 else "")
                 kat_color_scale = alt.Scale(domain=active_cats, range=active_colors)
-                pie = (
-                    alt.Chart(kat_sum_pie)
-                    .mark_arc(innerRadius=52, outerRadius=105, cornerRadius=4, padAngle=0.02)
-                    .encode(
-                        theta=alt.Theta(field="harga", type="quantitative", stack=True),
-                        color=alt.Color(
-                            field="kategori_label",
-                            type="nominal",
-                            scale=kat_color_scale,
-                            legend=alt.Legend(
-                                title="Kategori",
-                                orient="right",
-                                labelLimit=0,
-                                symbolType="circle",
-                                symbolSize=110,
-                                labelPadding=8,
-                                titlePadding=8,
-                            ),
+                base_pie = alt.Chart(kat_sum_pie).encode(
+                    theta=alt.Theta(field="harga", type="quantitative", stack=True),
+                )
+                pie_arc = base_pie.mark_arc(innerRadius=52, outerRadius=105, cornerRadius=4, padAngle=0.02).encode(
+                    color=alt.Color(
+                        field="kategori_label",
+                        type="nominal",
+                        scale=kat_color_scale,
+                        legend=alt.Legend(
+                            title="Kategori",
+                            orient="right",
+                            labelLimit=0,
+                            symbolType="circle",
+                            symbolSize=110,
+                            labelPadding=8,
+                            titlePadding=8,
                         ),
-                        tooltip=[
-                            alt.Tooltip("kategori_label:N", title="Kategori"),
-                            alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)"),
-                            alt.Tooltip("persen:Q", format=".1f", title="Porsi (%)"),
-                        ],
-                    )
+                    ),
+                    tooltip=[
+                        alt.Tooltip("kategori_label:N", title="Kategori"),
+                        alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)"),
+                        alt.Tooltip("persen:Q", format=".1f", title="Porsi (%)"),
+                    ],
+                )
+                pie_text = base_pie.mark_text(
+                    radius=78,
+                    font="Poppins",
+                    fontSize=11,
+                    fontWeight="bold",
+                    color="#ffffff",
+                ).encode(
+                    text=alt.Text("persen_label:N"),
+                )
+                pie = (
+                    alt.layer(pie_arc, pie_text)
                     .properties(height=300, background="transparent")
                     .configure_view(strokeWidth=0)
                     .configure_legend(
