@@ -186,37 +186,25 @@ def show_result(items, bundle, ambang, key):
     keb_str = rp(pj.get("kebutuhan", 0)) if use_rp else f"{int(pj.get('kebutuhan', 0))} item"
     kei_str = rp(pj.get("keinginan", 0)) if use_rp else f"{int(pj.get('keinginan', 0))} item"
 
-    m1, m2, m3 = st.columns(3)
-    with m1:
-        st.markdown(
-            f"""
-            <div style="background:#fdf8ee; border:1px solid #e6d8c3; border-radius:14px; padding:0.9rem 1rem;">
-                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#6b574b; margin-bottom:0.25rem;">💳 Total Belanja</div>
-                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#642c33;">{tot_str}</div>
+    st.markdown(
+        f"""
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; width:100%;">
+            <div style="flex:1 1 auto; min-width:fit-content; background:#fdf8ee; border:1px solid #e6d8c3; border-radius:14px; padding:0.9rem 1rem;">
+                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#6b574b; margin-bottom:0.25rem; white-space:nowrap;">💳 Total Belanja</div>
+                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#642c33; white-space:nowrap;">{tot_str}</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with m2:
-        st.markdown(
-            f"""
-            <div style="background:#DCFCE7; border:1px solid #BBF7D0; border-radius:14px; padding:0.9rem 1rem;">
-                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#166534; margin-bottom:0.25rem;">✅ Kebutuhan</div>
-                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#166534;">{keb_str}</div>
+            <div style="flex:1 1 auto; min-width:fit-content; background:#DCFCE7; border:1px solid #BBF7D0; border-radius:14px; padding:0.9rem 1rem;">
+                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#166534; margin-bottom:0.25rem; white-space:nowrap;">✅ Kebutuhan</div>
+                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#166534; white-space:nowrap;">{keb_str}</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with m3:
-        st.markdown(
-            f"""
-            <div style="background:#fdf8ee; border:1px solid #e6d8c3; border-radius:14px; padding:0.9rem 1rem;">
-                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#6b574b; margin-bottom:0.25rem;">⭐ Keinginan</div>
-                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#9f6569;">{kei_str}</div>
+            <div style="flex:1 1 auto; min-width:fit-content; background:#fdf8ee; border:1px solid #e6d8c3; border-radius:14px; padding:0.9rem 1rem;">
+                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#6b574b; margin-bottom:0.25rem; white-space:nowrap;">⭐ Keinginan</div>
+                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#9f6569; white-space:nowrap;">{kei_str}</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     st.markdown('<hr style="border:none; border-top:1px solid #e6d8c3; margin:1rem 0 0.75rem 0;">', unsafe_allow_html=True)
     t1, t2 = st.columns([1.15, 1.85], vertical_alignment="bottom")
@@ -250,7 +238,15 @@ def show_result(items, bundle, ambang, key):
             struk=str(key)[:40], tanggal=tgl.isoformat()
         )
         save_struk(key, riw[key])
-        st.success("Tersimpan. Lihat di menu **History Bulanan** atau **Insight** di sidebar. Menyimpan ulang struk yang sama menggantinya.")
+        st.session_state["upload_flash_msg"] = "✅ Tersimpan di histori. Lihat di menu **History Bulanan** atau **Insight** di sidebar."
+        u_key = st.session_state.pop("upload_key", None)
+        if u_key:
+            st.session_state.pop(f"lines_{u_key}", None)
+        for k in ("upload_image", "upload_raw_bytes", "upload_filename", "upload_error"):
+            st.session_state.pop(k, None)
+        st.session_state["upload_stage"] = "initial"
+        st.session_state["upload_reset_counter"] = st.session_state.get("upload_reset_counter", 0) + 1
+        st.rerun()
 
 
 def _tampil_budget_item(data, penghasilan):
@@ -1124,7 +1120,7 @@ def page_upload_struk():
             display: block;
             margin-top: 0.15rem;
         }
-        [data-testid="stFileUploaderDropzone"] button {
+        [data-testid="stFileUploaderDropzone"] > button {
             background-color: #642c33 !important;
             color: #ffffff !important;
             border: none !important;
@@ -1136,10 +1132,10 @@ def page_upload_struk():
             box-shadow: 0 2px 8px rgba(100, 44, 51, 0.25) !important;
             transition: background-color 0.2s ease, transform 0.1s ease !important;
         }
-        [data-testid="stFileUploaderDropzone"] button > * {
+        [data-testid="stFileUploaderDropzone"] > button > * {
             display: none !important;
         }
-        [data-testid="stFileUploaderDropzone"] button::after {
+        [data-testid="stFileUploaderDropzone"] > button::after {
             content: "↑  Pilih File";
             font-family: 'Poppins', sans-serif !important;
             font-size: 0.9rem !important;
@@ -1150,10 +1146,13 @@ def page_upload_struk():
         [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileUploaderFile"]) > button {
             display: none !important;
         }
-        [data-testid="stFileUploaderDropzone"] button:hover {
+        [data-testid="stFileUploaderDropzone"] > button:hover {
             background-color: #4d2026 !important;
         }
-        [data-testid="stFileUploaderFile"] {
+        [data-testid="stFileUploaderFile"],
+        [data-testid="stFileUploaderFileData"],
+        [data-testid="stFileUploaderDeleteBtn"],
+        [data-testid="stFileUploader"]:has([data-testid="stFileUploaderFile"]) {
             display: none !important;
         }
 
@@ -1182,6 +1181,9 @@ def page_upload_struk():
             flex-direction: column !important;
             align-items: center !important;
             justify-content: center !important;
+        }
+        [data-testid="stCameraInput"] video {
+            transform: scaleX(-1) !important;
         }
         [data-testid="stCameraInput"] video,
         [data-testid="stCameraInput"] img,
@@ -1684,7 +1686,10 @@ def page_upload_struk():
 
         @st.dialog("⚠️ Simpan struk ke histori?")
         def _confirm_reupload():
-            st.warning("Apakah Anda ingin menyimpan struk ini ke histori sebelum mengunggah struk baru?")
+            st.markdown(
+                '<div style="background:#fdf8ee; border:1px solid #e6d8c3; border-left:5px solid #642c33; border-radius:12px; padding:0.9rem 1.1rem; margin-bottom:1rem; font-family:\'Poppins\',sans-serif; font-size:0.92rem; color:#642c33;">Apakah Anda ingin menyimpan struk ini ke histori sebelum mengunggah struk baru?</div>',
+                unsafe_allow_html=True,
+            )
             c_ya, c_tidak = st.columns(2)
             with c_ya:
                 if st.button("Ya", key="dlg_save_yes", type="primary", use_container_width=True):
@@ -1718,8 +1723,15 @@ def page_upload_struk():
                     unsafe_allow_html=True,
                 )
             with h_right:
-                if st.button("🔄 Upload Ulang Struk", key="btn_reupload_top", type="secondary", use_container_width=True):
-                    _confirm_reupload()
+                reupload_label = "📷 Foto Ulang" if str(key).startswith("cam_") else "🔄 Upload Ulang Struk"
+                if st.button(reupload_label, key="btn_reupload_top", type="primary", use_container_width=True):
+                    _res_key = f"{key}_{mode}"
+                    _df_cur = st.session_state.get(f"df_{_res_key}")
+                    if _res_key in st.session_state.get("riwayat", {}) or _df_cur is None or _df_cur.empty:
+                        _reset_upload()
+                        st.rerun()
+                    else:
+                        _confirm_reupload()
 
             st.markdown('<div style="height:0.65rem;"></div>', unsafe_allow_html=True)
             col_img, col_res = st.columns([0.35, 0.65], gap="large")
@@ -1811,8 +1823,7 @@ def page_upload_struk():
                                 st.session_state[f"manual_{key}"] = True
                                 st.rerun()
                         if lines:
-                            with st.expander("Detail OCR", expanded=False):
-                                st.text_area("Teks mentah OCR", "\n".join(lines), height=180, key=f"raw_exp_{key}")
+                            pass
                 else:
                     # 3. Sebagian item berhasil terbaca (Partial OCR) atau 4. OCR berhasil
                     avg_conf = sum(float(c) for _, _, c in raw) / len(raw) if raw else 1.0
@@ -1821,18 +1832,6 @@ def page_upload_struk():
                             f"ℹ️ **Pemindaian berhasil sebagian** — {len(items)} item berhasil dikenali. "
                             "Kamu dapat menambah atau mengoreksi item secara manual di bawah."
                         )
-                    if show_raw:
-                        with st.expander("🐞 Detail OCR", expanded=False):
-                            cut = footer_start(lines)
-                            st.caption(f"{len(raw)} deteksi → {len(lines)} baris. "
-                                       + (f"Footer terdeteksi mulai baris #{cut}, baris itu dan setelahnya diabaikan."
-                                          if cut is not None else "Footer tidak terdeteksi, semua baris dipakai."))
-                            st.text_area("Teks lengkap (baris gabungan, setelah dirapikan)",
-                                         "\n".join(f"{i:>3}{' ✂' if i == cut else '  '} {t}" for i, t in enumerate(lines)),
-                                         height=260)
-                            st.dataframe(pd.DataFrame(
-                                [{"teks": t, "conf": round(float(c), 3), "x": int(b[0][0]), "y": int(b[0][1])}
-                                 for b, t, c in raw]), use_container_width=True)
                     show_result(items, bundle, ambang, f"{key}_{mode}")
 
 
@@ -2057,44 +2056,85 @@ if (
     and pg.title != "Upload Struk"
     and st.session_state.get("upload_stage") == "result"
 ):
-    @st.dialog("⚠️ Simpan struk ke histori?")
-    def _confirm_leave_upload():
-        st.warning("Apakah Anda ingin menyimpan struk ini ke histori sebelum berpindah halaman?")
-        c_ya, c_tidak = st.columns(2)
-        with c_ya:
-            if st.button("Ya", key="nav_dlg_yes", type="primary", use_container_width=True):
-                u_key = st.session_state.get("upload_key")
-                u_mode = st.session_state.get("cfg_mode", "cadangan")
-                res_key = f"{u_key}_{u_mode}"
-                df_cur = st.session_state.get(f"df_{res_key}")
-                tgl_cur = st.session_state.get(f"tgl_{res_key}")
-                if df_cur is not None and not df_cur.empty:
-                    riw = st.session_state.setdefault("riwayat", {})
-                    tgl_str = tgl_cur.isoformat() if tgl_cur else date.today().isoformat()
-                    riw[res_key] = df_cur[["item", "kategori", "jenis", "harga"]].assign(
-                        struk=str(res_key)[:40], tanggal=tgl_str
-                    )
-                    save_struk(res_key, riw[res_key])
-                if u_key:
-                    st.session_state.pop(f"lines_{u_key}", None)
-                for k in ("upload_key", "upload_image", "upload_raw_bytes", "upload_filename", "upload_error"):
-                    st.session_state.pop(k, None)
-                st.session_state["upload_stage"] = "initial"
-                st.session_state["upload_reset_counter"] = st.session_state.get("upload_reset_counter", 0) + 1
-                st.toast("✅ Struk tersimpan di histori.")
-                st.rerun()
-        with c_tidak:
-            if st.button("Tidak", key="nav_dlg_no", type="secondary", use_container_width=True):
-                u_key = st.session_state.get("upload_key")
-                if u_key:
-                    st.session_state.pop(f"lines_{u_key}", None)
-                for k in ("upload_key", "upload_image", "upload_raw_bytes", "upload_filename", "upload_error"):
-                    st.session_state.pop(k, None)
-                st.session_state["upload_stage"] = "initial"
-                st.session_state["upload_reset_counter"] = st.session_state.get("upload_reset_counter", 0) + 1
-                st.rerun()
+    _leave_u_key = st.session_state.get("upload_key")
+    _leave_u_mode = st.session_state.get("cfg_mode", "cadangan")
+    _leave_res_key = f"{_leave_u_key}_{_leave_u_mode}"
+    _leave_df_cur = st.session_state.get(f"df_{_leave_res_key}")
+    if _leave_res_key in st.session_state.get("riwayat", {}) or _leave_df_cur is None or _leave_df_cur.empty:
+        if _leave_u_key:
+            st.session_state.pop(f"lines_{_leave_u_key}", None)
+        for k in ("upload_key", "upload_image", "upload_raw_bytes", "upload_filename", "upload_error"):
+            st.session_state.pop(k, None)
+        st.session_state["upload_stage"] = "initial"
+        st.session_state["upload_reset_counter"] = st.session_state.get("upload_reset_counter", 0) + 1
+    else:
+        @st.dialog("⚠️ Simpan struk ke histori?")
+        def _confirm_leave_upload():
+            st.markdown(
+                """
+                <style>
+                [data-testid="stDialog"] button[kind="primary"] {
+                    background-color: #642c33 !important;
+                    color: #ffffff !important;
+                    border: 1.5px solid #642c33 !important;
+                    border-radius: 999px !important;
+                }
+                [data-testid="stDialog"] button[kind="primary"]:hover {
+                    background-color: #4d2026 !important;
+                    border-color: #4d2026 !important;
+                }
+                [data-testid="stDialog"] button[kind="secondary"] {
+                    background-color: #f6ecdb !important;
+                    color: #6b574b !important;
+                    border: 1.5px solid transparent !important;
+                    border-radius: 999px !important;
+                }
+                [data-testid="stDialog"] button[kind="secondary"]:hover {
+                    background-color: #e6d8c3 !important;
+                    color: #642c33 !important;
+                }
+                </style>
+                <div style="background:#fdf8ee; border:1px solid #e6d8c3; border-left:5px solid #642c33; border-radius:12px; padding:0.9rem 1.1rem; margin-bottom:1rem; font-family:'Poppins',sans-serif; font-size:0.92rem; color:#642c33;">
+                    Apakah Anda ingin menyimpan struk ini ke histori sebelum berpindah halaman?
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            c_ya, c_tidak = st.columns(2)
+            with c_ya:
+                if st.button("Ya", key="nav_dlg_yes", type="primary", use_container_width=True):
+                    u_key = st.session_state.get("upload_key")
+                    u_mode = st.session_state.get("cfg_mode", "cadangan")
+                    res_key = f"{u_key}_{u_mode}"
+                    df_cur = st.session_state.get(f"df_{res_key}")
+                    tgl_cur = st.session_state.get(f"tgl_{res_key}")
+                    if df_cur is not None and not df_cur.empty:
+                        riw = st.session_state.setdefault("riwayat", {})
+                        tgl_str = tgl_cur.isoformat() if tgl_cur else date.today().isoformat()
+                        riw[res_key] = df_cur[["item", "kategori", "jenis", "harga"]].assign(
+                            struk=str(res_key)[:40], tanggal=tgl_str
+                        )
+                        save_struk(res_key, riw[res_key])
+                    if u_key:
+                        st.session_state.pop(f"lines_{u_key}", None)
+                    for k in ("upload_key", "upload_image", "upload_raw_bytes", "upload_filename", "upload_error"):
+                        st.session_state.pop(k, None)
+                    st.session_state["upload_stage"] = "initial"
+                    st.session_state["upload_reset_counter"] = st.session_state.get("upload_reset_counter", 0) + 1
+                    st.toast("✅ Struk tersimpan di histori.")
+                    st.rerun()
+            with c_tidak:
+                if st.button("Tidak", key="nav_dlg_no", type="secondary", use_container_width=True):
+                    u_key = st.session_state.get("upload_key")
+                    if u_key:
+                        st.session_state.pop(f"lines_{u_key}", None)
+                    for k in ("upload_key", "upload_image", "upload_raw_bytes", "upload_filename", "upload_error"):
+                        st.session_state.pop(k, None)
+                    st.session_state["upload_stage"] = "initial"
+                    st.session_state["upload_reset_counter"] = st.session_state.get("upload_reset_counter", 0) + 1
+                    st.rerun()
 
-    _confirm_leave_upload()
+        _confirm_leave_upload()
 
 st.session_state["last_page_title"] = pg.title
 pg.run()
