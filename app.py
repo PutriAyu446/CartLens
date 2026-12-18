@@ -354,35 +354,6 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
     pola["kategori"] = pola["kategori"].map(lambda k: KATEGORI_LABEL.get(k, k))
     pola["pola"] = pola.apply(_klasifikasi_pola, axis=1)
 
-    with st.container(border=True):
-        try:
-            import altair as alt
-            scatter = (
-                alt.Chart(pola)
-                .mark_circle(size=90)
-                .encode(
-                    x=alt.X(
-                        "frekuensi:Q",
-                        title="Frekuensi Pembelian (x)",
-                        axis=alt.Axis(tickMinStep=1, format="d"),
-                    ),
-                    y=alt.Y("rata_nominal:Q", title="Rata-rata Nominal (Rp)"),
-                    color=alt.Color("pola:N", title="Pola Kebiasaan"),
-                    tooltip=[
-                        "item",
-                        "kategori",
-                        "pola",
-                        "frekuensi",
-                        alt.Tooltip("rata_nominal:Q", format=",.0f", title="Rata-rata (Rp)"),
-                        alt.Tooltip("total_akumulasi:Q", format=",.0f", title="Total (Rp)"),
-                    ],
-                )
-                .properties(height=280)
-            )
-            st.altair_chart(scatter, use_container_width=True)
-        except Exception:  # noqa: BLE001
-            st.scatter_chart(pola, x="frekuensi", y="rata_nominal", color="pola")
-
     def _render_kartu_pola(r):
         with st.container(border=True):
             c_nama, c_frek, c_rata, c_tot = st.columns([2.2, 0.8, 1.2, 1.2], vertical_alignment="center")
@@ -399,8 +370,44 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
                 st.caption("Total")
                 st.markdown(f"**{rp(r['total_akumulasi'])}**")
 
-    for _, r in pola.head(3).iterrows():
-        _render_kartu_pola(r)
+    col_chart, col_cards = st.columns([1.15, 1.35], gap="medium")
+    with col_chart:
+        with st.container(border=True):
+            try:
+                import altair as alt
+                scatter = (
+                    alt.Chart(pola)
+                    .mark_circle(size=100)
+                    .encode(
+                        x=alt.X(
+                            "frekuensi:Q",
+                            title="Frekuensi Pembelian (x)",
+                            axis=alt.Axis(tickMinStep=1, format="d"),
+                        ),
+                        y=alt.Y("rata_nominal:Q", title="Rata-rata Nominal (Rp)"),
+                        color=alt.Color(
+                            "rata_nominal:Q",
+                            scale=alt.Scale(scheme="blues"),
+                            legend=None,
+                        ),
+                        tooltip=[
+                            "item",
+                            "kategori",
+                            "pola",
+                            "frekuensi",
+                            alt.Tooltip("rata_nominal:Q", format=",.0f", title="Rata-rata (Rp)"),
+                            alt.Tooltip("total_akumulasi:Q", format=",.0f", title="Total (Rp)"),
+                        ],
+                    )
+                    .properties(height=310)
+                )
+                st.altair_chart(scatter, use_container_width=True)
+            except Exception:  # noqa: BLE001
+                st.scatter_chart(pola, x="frekuensi", y="rata_nominal")
+
+    with col_cards:
+        for _, r in pola.head(3).iterrows():
+            _render_kartu_pola(r)
 
     if len(pola) > 3:
         with st.expander(f"Lihat item lainnya ({len(pola) - 3})"):
