@@ -90,9 +90,9 @@ def show_result(items, bundle, ambang, key):
     df_src = st.session_state[base_key].copy()
     st.markdown(
         f"""
-        <div style="display:flex; align-items:center; justify-content:space-between; background:#EFF6FF; border:1px solid #DBEAFE; border-radius:12px 12px 0 0; padding:0.65rem 1rem; margin-bottom:0.5rem;">
-            <span style="font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; color:#0B1F4B;">Item Belanja</span>
-            <span style="background:#DBEAFE; color:#2563EB; font-family:'Poppins',sans-serif; font-size:0.78rem; font-weight:600; padding:0.2rem 0.65rem; border-radius:999px;">{len(df_src)} item</span>
+        <div style="display:flex; align-items:center; justify-content:space-between; background:#fdf8ee; border:1px solid #e6d8c3; border-radius:12px 12px 0 0; padding:0.65rem 1rem; margin-bottom:0.5rem;">
+            <span style="font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; color:#642c33;">Item Belanja</span>
+            <span style="background:#f6ecdb; color:#642c33; font-family:'Poppins',sans-serif; font-size:0.78rem; font-weight:600; padding:0.2rem 0.65rem; border-radius:999px;">{len(df_src)} item</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -181,7 +181,7 @@ def show_result(items, bundle, ambang, key):
     use_rp = final["harga"].sum() > 0
     pj = final.groupby("jenis_pakai")["harga"].sum() if use_rp else final.groupby("jenis_pakai").size()
 
-    st.markdown('<p style="font-family:\'Syne\',sans-serif; font-weight:700; font-size:1rem; color:#0B1F4B; margin:1rem 0 0.5rem 0;">Ringkasan Pengeluaran</p>', unsafe_allow_html=True)
+    st.markdown('<p style="font-family:\'Syne\',sans-serif; font-weight:700; font-size:1rem; color:#642c33; margin:1rem 0 0.5rem 0;">Ringkasan Pengeluaran</p>', unsafe_allow_html=True)
     tot_str = rp(final["harga"].sum()) if use_rp else f"{len(final)} item"
     keb_str = rp(pj.get("kebutuhan", 0)) if use_rp else f"{int(pj.get('kebutuhan', 0))} item"
     kei_str = rp(pj.get("keinginan", 0)) if use_rp else f"{int(pj.get('keinginan', 0))} item"
@@ -190,9 +190,9 @@ def show_result(items, bundle, ambang, key):
     with m1:
         st.markdown(
             f"""
-            <div style="background:#EFF6FF; border:1px solid #DBEAFE; border-radius:14px; padding:0.9rem 1rem;">
-                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#64748B; margin-bottom:0.25rem;">💳 Total Belanja</div>
-                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#0B1F4B;">{tot_str}</div>
+            <div style="background:#fdf8ee; border:1px solid #e6d8c3; border-radius:14px; padding:0.9rem 1rem;">
+                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#6b574b; margin-bottom:0.25rem;">💳 Total Belanja</div>
+                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#642c33;">{tot_str}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -210,15 +210,15 @@ def show_result(items, bundle, ambang, key):
     with m3:
         st.markdown(
             f"""
-            <div style="background:#EFF6FF; border:1px solid #DBEAFE; border-radius:14px; padding:0.9rem 1rem;">
-                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#2563EB; margin-bottom:0.25rem;">⭐ Keinginan</div>
-                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#2563EB;">{kei_str}</div>
+            <div style="background:#fdf8ee; border:1px solid #e6d8c3; border-radius:14px; padding:0.9rem 1rem;">
+                <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#6b574b; margin-bottom:0.25rem;">⭐ Keinginan</div>
+                <div style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#9f6569;">{kei_str}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    st.markdown('<hr style="border:none; border-top:1px solid #E2E8F0; margin:1rem 0 0.75rem 0;">', unsafe_allow_html=True)
+    st.markdown('<hr style="border:none; border-top:1px solid #e6d8c3; margin:1rem 0 0.75rem 0;">', unsafe_allow_html=True)
     t1, t2 = st.columns([1.15, 1.85], vertical_alignment="bottom")
     with t1:
         tgl = st.date_input("Tanggal Struk", value=date.today(), key=f"tgl_{key}")
@@ -228,14 +228,14 @@ def show_result(items, bundle, ambang, key):
             <style>
             div[data-testid="stButton"] button[kind="primary"]:has(p:contains("Simpan ke History")),
             div[data-testid="stColumn"]:last-child button[kind="primary"] {
-                background-color: #2563EB !important;
+                background-color: #642c33 !important;
                 color: #ffffff !important;
                 border: none !important;
                 border-radius: 12px !important;
                 font-weight: 600 !important;
             }
             div[data-testid="stColumn"]:last-child button[kind="primary"]:hover {
-                background-color: #1d4ed8 !important;
+                background-color: #4d2026 !important;
                 color: #ffffff !important;
             }
             </style>
@@ -795,10 +795,11 @@ def page_upload_struk():
             gap: 1.5rem;
             padding: 1.25rem 1.75rem;
             margin-bottom: 1.25rem;
-            background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
-            border: 1px solid #e2ecfb;
-            border-radius: 20px;
-            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.05);
+            background: linear-gradient(135deg, #fdf8ee 0%, #f6ecdb 100%);
+            border: 1px solid #e6d8c3;
+            border-left: 6px solid #642c33;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(100, 44, 51, 0.06);
         }
         .cl-upload-header-left {
             display: flex;
@@ -820,16 +821,16 @@ def page_upload_struk():
             font-size: clamp(1.45rem, 2.5vw, 2rem);
             font-weight: 800;
             line-height: 1.2;
-            color: #0f172a;
+            color: #642c33;
             margin: 0 0 0.35rem 0;
         }
         .cl-upload-title span {
-            color: #2563eb;
+            color: #642c33;
         }
         .cl-upload-desc {
             font-family: 'Poppins', sans-serif;
             font-size: 0.92rem;
-            color: #64748b;
+            color: #6b574b;
             margin: 0;
             line-height: 1.5;
         }
@@ -855,7 +856,7 @@ def page_upload_struk():
             font-family: 'Syne', sans-serif !important;
             font-size: 1.15rem;
             font-weight: 700;
-            color: #0f172a;
+            color: #642c33;
             margin: 0 0 0.75rem 0;
         }
         .cl-info-bar {
@@ -864,9 +865,9 @@ def page_upload_struk():
             gap: 0.5rem;
             font-family: 'Poppins', sans-serif;
             font-size: 0.82rem;
-            color: #64748b;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            color: #6b574b;
+            background: #fdf8ee;
+            border: 1px solid #e6d8c3;
             border-radius: 10px;
             padding: 0.6rem 0.9rem;
             margin-top: 0.75rem;
@@ -874,22 +875,22 @@ def page_upload_struk():
         .cl-cam-prompt {
             text-align: center;
             padding: 0.55rem 1rem 0.25rem 1rem;
-            background: #f0f6ff;
+            background: #fdf8ee;
             border-radius: 14px 14px 0 0;
-            border: 1px solid #dbeafe;
+            border: 1px solid #e6d8c3;
             border-bottom: none;
         }
         .cl-cam-prompt-title {
             font-family: 'Poppins', sans-serif;
             font-weight: 600;
             font-size: 0.94rem;
-            color: #0f172a;
+            color: #642c33;
             margin: 0;
         }
         .cl-cam-prompt-sub {
             font-family: 'Poppins', sans-serif;
             font-size: 0.8rem;
-            color: #64748b;
+            color: #6b574b;
             margin: 0.1rem 0 0 0;
         }
 
@@ -899,9 +900,9 @@ def page_upload_struk():
             gap: 0.6rem !important;
         }
         button[kind="primary"] {
-            background-color: #eff6ff !important;
-            color: #2563eb !important;
-            border: 1.5px solid #bfdbfe !important;
+            background-color: #642c33 !important;
+            color: #ffffff !important;
+            border: 1.5px solid #642c33 !important;
             border-radius: 999px !important;
             font-family: 'Poppins', sans-serif !important;
             font-weight: 600 !important;
@@ -912,15 +913,17 @@ def page_upload_struk():
         }
         button[kind="primary"]:hover,
         button[kind="primary"]:focus,
+        button[kind="primary"]:focus-visible,
         button[kind="primary"]:active {
-            background-color: #dbeafe !important;
-            color: #1d4ed8 !important;
-            border-color: #93c5fd !important;
+            background-color: #4d2026 !important;
+            color: #ffffff !important;
+            border-color: #4d2026 !important;
             box-shadow: none !important;
+            outline: none !important;
         }
         button[kind="secondary"] {
-            background-color: #f1f5f9 !important;
-            color: #475569 !important;
+            background-color: #f6ecdb !important;
+            color: #6b574b !important;
             border: 1.5px solid transparent !important;
             border-radius: 999px !important;
             font-family: 'Poppins', sans-serif !important;
@@ -932,11 +935,13 @@ def page_upload_struk():
         }
         button[kind="secondary"]:hover,
         button[kind="secondary"]:focus,
+        button[kind="secondary"]:focus-visible,
         button[kind="secondary"]:active {
-            background-color: #e2e8f0 !important;
-            color: #1e293b !important;
-            border-color: #cbd5e1 !important;
+            background-color: #e6d8c3 !important;
+            color: #642c33 !important;
+            border-color: #d5c3a8 !important;
             box-shadow: none !important;
+            outline: none !important;
         }
 
         /* Styling File Uploader Dropzone - Vertical Centered */
@@ -947,16 +952,16 @@ def page_upload_struk():
             justify-content: center !important;
             text-align: center !important;
             min-height: 200px !important;
-            border: 2px dashed #93c5fd !important;
+            border: 2px dashed #9f6569 !important;
             border-radius: 18px !important;
-            background-color: #f8fbff !important;
+            background-color: #fdf8ee !important;
             padding: 2rem 1.5rem !important;
             gap: 0.75rem !important;
             transition: border-color 0.2s ease, background-color 0.2s ease;
         }
         [data-testid="stFileUploaderDropzone"]:hover {
-            border-color: #2563eb !important;
-            background-color: #eff6ff !important;
+            border-color: #642c33 !important;
+            background-color: #f6ecdb !important;
         }
         [data-testid="stFileUploaderDropzoneInstructions"] {
             display: flex !important;
@@ -970,8 +975,8 @@ def page_upload_struk():
         [data-testid="stFileUploaderDropzoneInstructions"] svg {
             width: 56px !important;
             height: 56px !important;
-            color: #2563eb !important;
-            fill: #2563eb !important;
+            color: #642c33 !important;
+            fill: #642c33 !important;
             margin: 0 auto 0.25rem auto !important;
         }
         [data-testid="stFileUploaderDropzoneInstructions"] > div {
@@ -988,7 +993,7 @@ def page_upload_struk():
             font-family: 'Poppins', sans-serif !important;
             font-size: 1rem !important;
             font-weight: 600 !important;
-            color: #0f172a !important;
+            color: #642c33 !important;
             line-height: 1.4 !important;
             display: block;
         }
@@ -1001,13 +1006,13 @@ def page_upload_struk():
             font-family: 'Poppins', sans-serif !important;
             font-size: 0.85rem !important;
             font-weight: 400 !important;
-            color: #64748b !important;
+            color: #6b574b !important;
             line-height: 1.4 !important;
             display: block;
             margin-top: 0.15rem;
         }
         [data-testid="stFileUploaderDropzone"] button {
-            background-color: #2563eb !important;
+            background-color: #642c33 !important;
             color: #ffffff !important;
             border: none !important;
             border-radius: 999px !important;
@@ -1015,7 +1020,7 @@ def page_upload_struk():
             margin-top: 0.35rem !important;
             font-size: 0 !important;
             line-height: 0 !important;
-            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25) !important;
+            box-shadow: 0 2px 8px rgba(100, 44, 51, 0.25) !important;
             transition: background-color 0.2s ease, transform 0.1s ease !important;
         }
         [data-testid="stFileUploaderDropzone"] button > * {
@@ -1033,7 +1038,7 @@ def page_upload_struk():
             display: none !important;
         }
         [data-testid="stFileUploaderDropzone"] button:hover {
-            background-color: #1d4ed8 !important;
+            background-color: #4d2026 !important;
         }
         [data-testid="stFileUploaderFile"] {
             display: none !important;
@@ -1058,8 +1063,8 @@ def page_upload_struk():
             width: 100% !important;
             border-radius: 16px !important;
             overflow: hidden !important;
-            border: 2px solid #dbeafe !important;
-            background: #0f172a !important;
+            border: 2px solid #e6d8c3 !important;
+            background: #2b1619 !important;
             display: flex !important;
             flex-direction: column !important;
             align-items: center !important;
@@ -1100,21 +1105,21 @@ def page_upload_struk():
             font-family: 'Syne', sans-serif !important;
             font-size: 1.35rem;
             font-weight: 700;
-            color: #0f172a;
+            color: #642c33;
             margin: 0.5rem 0 0.3rem 0;
         }
         .cl-cam-inst-sub {
             font-family: 'Poppins', sans-serif;
             font-size: 0.9rem;
-            color: #64748b;
+            color: #6b574b;
             margin: 0 0 1.25rem 0;
         }
         .cl-cam-tips {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 0.75rem;
-            background: #f4f8ff;
-            border: 1px solid #e2ecfb;
+            background: #fdf8ee;
+            border: 1px solid #e6d8c3;
             border-radius: 16px;
             padding: 1.1rem 0.9rem;
             text-align: center;
@@ -1133,23 +1138,23 @@ def page_upload_struk():
         .cl-cam-tip-text {
             font-family: 'Poppins', sans-serif;
             font-size: 0.8rem;
-            color: #334155;
+            color: #6b574b;
             line-height: 1.35;
             margin: 0;
         }
         .cl-cam-divider {
             border: none;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid #e6d8c3;
             margin: 1rem 0 0.75rem 0;
         }
         /* Loading card & progress bar */
         .cl-loading-card {
             background: #ffffff;
-            border: 1px solid #e2ecfb;
+            border: 1px solid #e6d8c3;
             border-radius: 20px;
             padding: 2.75rem 2rem;
             text-align: center;
-            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.06);
+            box-shadow: 0 4px 20px rgba(100, 44, 51, 0.06);
             animation: clFadeIn 0.25s ease-out;
         }
         @keyframes clFadeIn {
@@ -1160,13 +1165,13 @@ def page_upload_struk():
             font-family: 'Syne', sans-serif !important;
             font-size: 1.2rem;
             font-weight: 700;
-            color: #0f172a;
+            color: #642c33;
             margin: 0 0 0.35rem 0;
         }
         .cl-loading-file {
             font-family: 'Poppins', sans-serif;
             font-size: 0.88rem;
-            color: #64748b;
+            color: #6b574b;
             margin: 0 0 1.25rem 0;
             word-break: break-all;
         }
@@ -1174,14 +1179,14 @@ def page_upload_struk():
             width: 100%;
             max-width: 460px;
             height: 10px;
-            background: #e2e8f0;
+            background: #f6ecdb;
             border-radius: 999px;
             overflow: hidden;
             margin: 0 auto 0.6rem auto;
         }
         .cl-progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+            background: linear-gradient(90deg, #642c33 0%, #9f6569 100%);
             border-radius: 999px;
             transition: width 0.15s ease;
         }
@@ -1189,7 +1194,7 @@ def page_upload_struk():
             font-family: 'Poppins', sans-serif;
             font-size: 0.85rem;
             font-weight: 600;
-            color: #2563eb;
+            color: #642c33;
             margin: 0;
         }
         </style>
@@ -1198,15 +1203,15 @@ def page_upload_struk():
             <div class="cl-upload-header-left">
                 <div class="cl-upload-icon-box">
                     <svg width="68" height="68" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 20V14C12 12.8954 12.8954 12 14 12H20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M52 12H58C59.1046 12 60 12.8954 60 14V20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M12 52V58C12 59.1046 12.8954 60 14 60H20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M52 60H58C59.1046 60 60 59.1046 60 58V52" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                        <rect x="22" y="18" width="28" height="36" rx="4" fill="#3B82F6"/>
-                        <rect x="27" y="25" width="18" height="3" rx="1.5" fill="#DBEAFE"/>
-                        <rect x="27" y="32" width="14" height="3" rx="1.5" fill="#DBEAFE"/>
-                        <rect x="27" y="39" width="16" height="3" rx="1.5" fill="#DBEAFE"/>
-                        <rect x="27" y="46" width="10" height="3" rx="1.5" fill="#93C5FD"/>
+                        <path d="M12 20V14C12 12.8954 12.8954 12 14 12H20" stroke="#642c33" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M52 12H58C59.1046 12 60 12.8954 60 14V20" stroke="#642c33" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M12 52V58C12 59.1046 12.8954 60 14 60H20" stroke="#642c33" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M52 60H58C59.1046 60 60 59.1046 60 58V52" stroke="#642c33" stroke-width="2.5" stroke-linecap="round"/>
+                        <rect x="22" y="18" width="28" height="36" rx="4" fill="#642c33"/>
+                        <rect x="27" y="25" width="18" height="3" rx="1.5" fill="#f6ecdb"/>
+                        <rect x="27" y="32" width="14" height="3" rx="1.5" fill="#f6ecdb"/>
+                        <rect x="27" y="39" width="16" height="3" rx="1.5" fill="#f6ecdb"/>
+                        <rect x="27" y="46" width="10" height="3" rx="1.5" fill="#e6d8c3"/>
                     </svg>
                 </div>
                 <div>
@@ -1216,22 +1221,22 @@ def page_upload_struk():
             </div>
             <div class="cl-upload-header-right">
                 <svg width="132" height="96" viewBox="0 0 132 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="30" y="8" width="66" height="80" rx="6" transform="rotate(5 30 8)" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
-                    <text x="41" y="26" transform="rotate(5 41 26)" fill="#334155" font-family="Poppins, sans-serif" font-size="7.5" font-weight="700" letter-spacing="0.5">SUPERMARKET</text>
-                    <rect x="38" y="34" width="30" height="3.5" rx="1.75" transform="rotate(5 38 34)" fill="#CBD5E1"/>
-                    <rect x="76" y="37" width="12" height="3.5" rx="1.75" transform="rotate(5 76 37)" fill="#CBD5E1"/>
-                    <rect x="37" y="43" width="24" height="3.5" rx="1.75" transform="rotate(5 37 43)" fill="#CBD5E1"/>
-                    <rect x="75" y="46" width="12" height="3.5" rx="1.75" transform="rotate(5 75 46)" fill="#CBD5E1"/>
-                    <rect x="36" y="52" width="28" height="3.5" rx="1.75" transform="rotate(5 36 52)" fill="#CBD5E1"/>
-                    <rect x="74" y="55" width="12" height="3.5" rx="1.75" transform="rotate(5 74 55)" fill="#CBD5E1"/>
-                    <rect x="35" y="61" width="20" height="3.5" rx="1.75" transform="rotate(5 35 61)" fill="#94A3B8"/>
-                    <rect x="73" y="64" width="12" height="3.5" rx="1.75" transform="rotate(5 73 64)" fill="#94A3B8"/>
-                    <path d="M18 22V14C18 12.8954 18.8954 12 20 12H28" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M18 72V80C18 81.1046 18.8954 82 20 82H28" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M100 82H108C109.105 82 110 81.1046 110 80V72" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M114 26L121 20" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M117 34L126 33" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M115 42L123 46" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                    <rect x="30" y="8" width="66" height="80" rx="6" transform="rotate(5 30 8)" fill="#FFFFFF" stroke="#e6d8c3" stroke-width="1.5"/>
+                    <text x="41" y="26" transform="rotate(5 41 26)" fill="#642c33" font-family="Poppins, sans-serif" font-size="7.5" font-weight="700" letter-spacing="0.5">SUPERMARKET</text>
+                    <rect x="38" y="34" width="30" height="3.5" rx="1.75" transform="rotate(5 38 34)" fill="#e6d8c3"/>
+                    <rect x="76" y="37" width="12" height="3.5" rx="1.75" transform="rotate(5 76 37)" fill="#e6d8c3"/>
+                    <rect x="37" y="43" width="24" height="3.5" rx="1.75" transform="rotate(5 37 43)" fill="#e6d8c3"/>
+                    <rect x="75" y="46" width="12" height="3.5" rx="1.75" transform="rotate(5 75 46)" fill="#e6d8c3"/>
+                    <rect x="36" y="52" width="28" height="3.5" rx="1.75" transform="rotate(5 36 52)" fill="#e6d8c3"/>
+                    <rect x="74" y="55" width="12" height="3.5" rx="1.75" transform="rotate(5 74 55)" fill="#e6d8c3"/>
+                    <rect x="35" y="61" width="20" height="3.5" rx="1.75" transform="rotate(5 35 61)" fill="#9f6569"/>
+                    <rect x="73" y="64" width="12" height="3.5" rx="1.75" transform="rotate(5 73 64)" fill="#9f6569"/>
+                    <path d="M18 22V14C18 12.8954 18.8954 12 20 12H28" stroke="#642c33" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M18 72V80C18 81.1046 18.8954 82 20 82H28" stroke="#642c33" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M100 82H108C109.105 82 110 81.1046 110 80V72" stroke="#642c33" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M114 26L121 20" stroke="#642c33" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M117 34L126 33" stroke="#642c33" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M115 42L123 46" stroke="#642c33" stroke-width="2.5" stroke-linecap="round"/>
                 </svg>
             </div>
         </div>
@@ -1346,21 +1351,21 @@ def page_upload_struk():
                             <p class="cl-cam-inst-sub">Pastikan seluruh struk terlihat dengan jelas</p>
                             <div class="cl-cam-tips">
                                 <div class="cl-cam-tip-item">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#642c33" stroke-width="2" stroke-linecap="round">
                                         <path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/>
                                         <line x1="9" y1="12" x2="15" y2="12"/>
                                     </svg>
                                     <p class="cl-cam-tip-text">Posisikan struk di tengah</p>
                                 </div>
                                 <div class="cl-cam-tip-item">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#642c33" stroke-width="2" stroke-linecap="round">
                                         <circle cx="12" cy="12" r="4"/>
                                         <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
                                     </svg>
                                     <p class="cl-cam-tip-text">Pastikan pencahayaan cukup</p>
                                 </div>
                                 <div class="cl-cam-tip-item">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#642c33" stroke-width="2" stroke-linecap="round">
                                         <circle cx="12" cy="12" r="9"/>
                                         <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
                                     </svg>
@@ -1375,16 +1380,17 @@ def page_upload_struk():
                         """
                         <style>
                         div[data-testid="stColumn"]:nth-of-type(2) button[kind="primary"] {
-                            background-color: #2563EB !important;
+                            background-color: #642c33 !important;
                             color: #ffffff !important;
                             border: none !important;
                             border-radius: 999px !important;
                             padding: 0.65rem 1.75rem !important;
                             font-weight: 600 !important;
-                            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+                            box-shadow: 0 4px 12px rgba(100, 44, 51, 0.2) !important;
+                            outline: none !important;
                         }
                         div[data-testid="stColumn"]:nth-of-type(2) button[kind="primary"]:hover {
-                            background-color: #1d4ed8 !important;
+                            background-color: #4d2026 !important;
                             color: #ffffff !important;
                         }
                         </style>
@@ -1463,16 +1469,17 @@ def page_upload_struk():
                         """
                         <style>
                         div[data-testid="stColumn"]:nth-of-type(2) button[kind="primary"] {
-                            background-color: #2563EB !important;
+                            background-color: #642c33 !important;
                             color: #ffffff !important;
                             border: none !important;
                             border-radius: 999px !important;
                             padding: 0.65rem 1.75rem !important;
                             font-weight: 600 !important;
-                            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+                            box-shadow: 0 4px 12px rgba(100, 44, 51, 0.2) !important;
+                            outline: none !important;
                         }
                         div[data-testid="stColumn"]:nth-of-type(2) button[kind="primary"]:hover {
-                            background-color: #1d4ed8 !important;
+                            background-color: #4d2026 !important;
                             color: #ffffff !important;
                         }
                         </style>
@@ -1594,7 +1601,7 @@ def page_upload_struk():
             h_left, h_right = st.columns([3.5, 1.3], vertical_alignment="center")
             with h_left:
                 st.markdown(
-                    '<h3 style="font-family:\'Syne\',sans-serif; font-weight:700; font-size:1.3rem; color:#0B1F4B; margin:0;">Hasil Pemindaian dan Klasifikasi Kategori</h3>',
+                    '<h3 style="font-family:\'Syne\',sans-serif; font-weight:700; font-size:1.3rem; color:#642c33; margin:0;">Hasil Pemindaian dan Klasifikasi Kategori</h3>',
                     unsafe_allow_html=True,
                 )
             with h_right:
@@ -1608,7 +1615,7 @@ def page_upload_struk():
                 if st.button("🔍 Perbesar Foto", key="btn_zoom_struk", type="secondary", use_container_width=True):
                     _zoom_struk()
                 st.markdown(
-                    '<p style="text-align:center; font-family:\'Poppins\',sans-serif; font-size:0.78rem; color:#64748B; margin:0.25rem 0 0 0;">Preview struk</p>',
+                    '<p style="text-align:center; font-family:\'Poppins\',sans-serif; font-size:0.78rem; color:#6b574b; margin:0.25rem 0 0 0;">Preview struk</p>',
                     unsafe_allow_html=True,
                 )
             with col_res:
