@@ -1819,6 +1819,8 @@ st.markdown(
     [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"],
     [data-testid="stHorizontalBlock"] [data-testid="stMetric"],
     .st-key-chart_budget_card,
+    .st-key-chart_budget_card > div,
+    .st-key-chart_budget_card [data-testid="stVerticalBlock"],
     [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]),
     [data-testid="stColumn"] [data-testid="stVerticalBlock"] [data-testid="stVerticalBlock"]:has([data-testid="stVegaLiteChart"]),
     [data-testid="stLayoutWrapper"]:has(> [data-testid="stVegaLiteChart"]) > div,
