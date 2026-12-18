@@ -561,7 +561,7 @@ def page_history_bulanan():
             overflow-wrap: break-word !important;
             line-height: 1.25 !important;
         }
-        
+
         /* Ubah background kotak selectbox (dropdown) jadi putih */
         div[data-baseweb="select"] > div {
             background-color: #ffffff !important;
@@ -755,7 +755,42 @@ def page_history_bulanan():
     tampil = detail[["tanggal", "struk", "item", "kategori_label", "jenis", "harga"]].copy()
     tampil["harga"] = tampil["harga"].astype(int)
     tampil.columns = ["Tanggal", "Struk", "Item", "Kategori", "Jenis", "Harga (Rp)"]
-    st.dataframe(tampil, use_container_width=True, hide_index=True)
+
+    rows_html = ""
+    for _, row in tampil.iterrows():
+        rows_html += (
+            f"<tr>"
+            f"<td>{row['Tanggal']}</td>"
+            f"<td>{row['Struk']}</td>"
+            f"<td>{row['Item']}</td>"
+            f"<td>{row['Kategori']}</td>"
+            f"<td>{row['Jenis']}</td>"
+            f"<td class='num'>{int(row['Harga (Rp)']):,}".replace(",", ".") + "</td>"
+            f"</tr>"
+        )
+
+    st.markdown(
+        f"""
+        <div class="cl-table-wrap">
+            <table class="cl-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Struk</th>
+                        <th>Item</th>
+                        <th>Kategori</th>
+                        <th>Jenis</th>
+                        <th class="num">Harga (Rp)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows_html}
+                </tbody>
+            </table>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     d1, d2 = st.columns(2)
     with d1:
