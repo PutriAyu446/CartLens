@@ -1816,6 +1816,7 @@ st.markdown(
     [data-testid="stExpanderDetails"],
     [data-testid="stVerticalBlockBorderWrapper"],
     [data-testid="stVerticalBlockBorderWrapper"] > div,
+    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"],
     [data-testid="stHorizontalBlock"] [data-testid="stMetric"],
     [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]),
     [data-testid="stLayoutWrapper"]:has(> [data-testid="stVegaLiteChart"]) > div,
