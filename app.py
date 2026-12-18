@@ -541,6 +541,11 @@ def page_history_bulanan():
             border: none !important;
             box-shadow: none !important;
         }
+        [data-testid="stColumn"]:has([data-testid="stMetric"]),
+        [data-testid="column"]:has([data-testid="stMetric"]) {
+            border: 1px solid #e6d8c3 !important;
+            border-radius: 12px !important;
+        }
 
         /* Agar semua nama kategori tampil utuh dan turun baris otomatis */
         [data-testid="stMetricValue"],
