@@ -358,20 +358,35 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
         with st.container(border=True):
             c_nama, c_frek, c_rata, c_tot = st.columns([2.2, 0.8, 1.2, 1.2], vertical_alignment="center")
             with c_nama:
-                st.markdown(f"**{r['item']}**")
-                st.caption(f"{r['kategori']} · {r['pola']}")
+                st.markdown(
+                    f'<div style="line-height:1.25;">'
+                    f'<div style="font-weight:700;margin-bottom:2px;">{r["item"]}</div>'
+                    f'<div style="font-size:12px;color:#7a6a63;">{r["kategori"]}</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
             with c_frek:
-                st.caption("Frekuensi")
-                st.markdown(f"**{int(r['frekuensi'])}x**")
+                st.markdown(
+                    f'<div style="line-height:1.25;"><div style="font-size:12px;color:#7a6a63;">Frekuensi</div>'
+                    f'<div style="font-weight:700;">{int(r["frekuensi"])}x</div></div>',
+                    unsafe_allow_html=True,
+                )
             with c_rata:
-                st.caption("Rata-rata")
-                st.markdown(f"**{rp(r['rata_nominal'])}**")
+                st.markdown(
+                    f'<div style="line-height:1.25;"><div style="font-size:12px;color:#7a6a63;">Rata-rata</div>'
+                    f'<div style="font-weight:700;">{rp(r["rata_nominal"])}</div></div>',
+                    unsafe_allow_html=True,
+                )
             with c_tot:
-                st.caption("Total")
-                st.markdown(f"**{rp(r['total_akumulasi'])}**")
+                st.markdown(
+                    f'<div style="line-height:1.25;"><div style="font-size:12px;color:#7a6a63;">Total</div>'
+                    f'<div style="font-weight:700;">{rp(r["total_akumulasi"])}</div></div>',
+                    unsafe_allow_html=True,
+                )
 
     col_chart, col_cards = st.columns([1.15, 1.35], gap="medium")
     with col_chart:
+        st.markdown("**Rata-rata Pengeluaran**")
         with st.container(border=True):
             try:
                 import altair as alt
@@ -406,6 +421,7 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
                 st.scatter_chart(pola, x="frekuensi", y="rata_nominal")
 
     with col_cards:
+        st.markdown("**Top 3 Pengeluaran Terbesar**")
         for _, r in pola.head(3).iterrows():
             _render_kartu_pola(r)
 
