@@ -512,20 +512,15 @@ def page_history_bulanan():
         """
         <style>
         /* Aturan font: Judul = Syne, Sub-judul = Tenor Sans, Isi = Poppins */
-        html, body, p, label, input, textarea, button,
-        [data-testid="stMarkdownContainer"] p,
-        [data-testid="stMarkdownContainer"] li,
+        html, body, p, span, label, input, textarea, button,
+        [class*="css"],
+        [data-testid="stMarkdownContainer"],
         [data-testid="stMetricLabel"],
         [data-testid="stMetricValue"],
         [data-testid="stMetricDelta"],
         [data-testid="stWidgetLabel"],
         [data-testid="stDataFrame"] {
             font-family: 'Poppins', sans-serif !important;
-        }
-        /* Lindungi ikon bawaan Streamlit agar tidak berubah jadi teks */
-        [data-testid="stIconMaterial"],
-        [translate="no"] {
-            font-family: 'Material Symbols Rounded', sans-serif !important;
         }
         h1, h1 span, [data-testid="stHeadingWithActionElements"] h1 {
             font-family: 'Syne', sans-serif !important;
@@ -539,7 +534,7 @@ def page_history_bulanan():
             letter-spacing: 0.02em !important;
         }
 
-        /* Rapikan kartu metric */
+        /* Rapikan padding teks di dalam kartu metric tanpa membuat kotak ganda */
         [data-testid="stMetric"] {
             background-color: transparent !important;
             padding: 1rem 1.25rem !important;
@@ -554,6 +549,8 @@ def page_history_bulanan():
             overflow: hidden !important;
             box-sizing: border-box !important;
         }
+
+        /* Agar semua nama kategori tampil utuh dan turun baris otomatis */
         [data-testid="stMetricValue"],
         [data-testid="stMetricValue"] > div {
             font-size: 1.45rem !important;
@@ -564,43 +561,15 @@ def page_history_bulanan():
             line-height: 1.25 !important;
         }
 
-        /* Paksa seluruh lapisan kotak Selectbox (termasuk teks & ikon panah) jadi putih bersih */
-        div[data-baseweb="select"],
-        div[data-baseweb="select"] > div,
-        div[data-baseweb="select"] > div > div,
-        div[data-baseweb="select"] div[role="combobox"],
-        div[data-baseweb="select"] input {
-            background: #ffffff !important;
-            background-color: #ffffff !important;
-            color: #2b211c !important;
-        }
+        /* Ubah background kotak selectbox (dropdown) jadi putih */
         div[data-baseweb="select"] > div {
-            border: 1px solid #e6d8c3 !important;
-            border-radius: 10px !important;
-            box-shadow: none !important;
-        }
-        div[data-baseweb="select"] > div:focus-within,
-        div[data-baseweb="select"] > div:hover {
-            border-color: #642c33 !important;
-            box-shadow: 0 0 0 1px #642c33 !important;
-        }
-
-        /* Menu dropdown saat dibuka (BaseWeb popover) */
-        div[data-baseweb="popover"],
-        div[data-baseweb="popover"] > div,
-        ul[data-baseweb="menu"],
-        ul[data-baseweb="menu"] li,
-        [role="listbox"],
-        [role="option"] {
-            background: #ffffff !important;
             background-color: #ffffff !important;
-            color: #2b211c !important;
+            border-color: #e6d8c3 !important;
+            border-radius: 10px !important;
         }
-        [role="option"]:hover,
-        [role="option"][aria-selected="true"],
-        ul[data-baseweb="menu"] li:hover {
-            background-color: #f7f1e6 !important;
-            color: #642c33 !important;
+        /* Ubah background opsi di dalam menu dropdown */
+        ul[data-baseweb="menu"] {
+            background-color: #ffffff !important;
         }
 
         /* Styling tabel HTML putih bersih */
@@ -637,6 +606,39 @@ def page_history_bulanan():
         }
         .cl-table th.num, .cl-table td.num {
             text-align: right;
+        }
+
+        /* Paksa seluruh lapisan kotak selectbox menjadi putih bersih */
+        [data-testid="stSelectbox"] div[data-baseweb="select"],
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
+        [data-testid="stSelectbox"] div[data-baseweb="select"] input {
+            background-color: #ffffff !important;
+            color: #2b211c !important;
+        }
+
+        /* Atur warna bingkai normal & saat diklik (fokus) */
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+            border: 1px solid #e6d8c3 !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
+            border-color: #642c33 !important;
+            box-shadow: 0 0 0 1px #642c33 !important;
+        }
+
+        /* Ubah warna menu dropdown saat dibuka dan opsi yang disorot */
+        div[data-baseweb="popover"],
+        ul[data-baseweb="menu"],
+        ul[data-baseweb="menu"] li {
+            background-color: #ffffff !important;
+            color: #2b211c !important;
+        }
+        ul[data-baseweb="menu"] li:hover,
+        ul[data-baseweb="menu"] li[aria-selected="true"] {
+            background-color: #f7f1e6 !important;
+            color: #642c33 !important;
         }
 
         </style>
