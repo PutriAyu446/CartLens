@@ -355,34 +355,28 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
     pola["pola"] = pola.apply(_klasifikasi_pola, axis=1)
 
     def _render_kartu_pola(r):
-        with st.container(border=True):
-            c_nama, c_frek, c_rata, c_tot = st.columns([2.2, 0.8, 1.2, 1.2], vertical_alignment="center")
-            with c_nama:
-                st.markdown(
-                    f'<div style="line-height:1.25;">'
-                    f'<div style="font-weight:700;margin-bottom:2px;">{r["item"]}</div>'
-                    f'<div style="font-size:12px;color:#7a6a63;">{r["kategori"]}</div>'
-                    f'</div>',
-                    unsafe_allow_html=True,
-                )
-            with c_frek:
-                st.markdown(
-                    f'<div style="line-height:1.25;"><div style="font-size:12px;color:#7a6a63;">Frekuensi</div>'
-                    f'<div style="font-weight:700;">{int(r["frekuensi"])}x</div></div>',
-                    unsafe_allow_html=True,
-                )
-            with c_rata:
-                st.markdown(
-                    f'<div style="line-height:1.25;"><div style="font-size:12px;color:#7a6a63;">Rata-rata</div>'
-                    f'<div style="font-weight:700;">{rp(r["rata_nominal"])}</div></div>',
-                    unsafe_allow_html=True,
-                )
-            with c_tot:
-                st.markdown(
-                    f'<div style="line-height:1.25;"><div style="font-size:12px;color:#7a6a63;">Total</div>'
-                    f'<div style="font-weight:700;">{rp(r["total_akumulasi"])}</div></div>',
-                    unsafe_allow_html=True,
-                )
+        st.markdown(
+            f'<div style="background-color:#ffffff;border:1px solid rgba(100,44,51,0.18);border-radius:0.5rem;'
+            f'padding:14px 18px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;">'
+            f'<div style="flex:2.2;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25;">'
+            f'<div style="font-weight:700;color:#642c33;margin:0;padding:0;">{r["item"]}</div>'
+            f'<div style="font-size:12px;color:#7a6a63;margin:0;padding:0;">{r["kategori"]}</div>'
+            f'</div>'
+            f'<div style="flex:0.8;display:flex;flex-direction:column;gap:2px;line-height:1.25;">'
+            f'<div style="font-size:12px;color:#7a6a63;margin:0;padding:0;">Frekuensi</div>'
+            f'<div style="font-weight:700;color:#642c33;margin:0;padding:0;">{int(r["frekuensi"])}x</div>'
+            f'</div>'
+            f'<div style="flex:1.2;display:flex;flex-direction:column;gap:2px;line-height:1.25;">'
+            f'<div style="font-size:12px;color:#7a6a63;margin:0;padding:0;">Rata-rata</div>'
+            f'<div style="font-weight:700;color:#642c33;margin:0;padding:0;">{rp(r["rata_nominal"])}</div>'
+            f'</div>'
+            f'<div style="flex:1.2;display:flex;flex-direction:column;gap:2px;line-height:1.25;">'
+            f'<div style="font-size:12px;color:#7a6a63;margin:0;padding:0;">Total</div>'
+            f'<div style="font-weight:700;color:#642c33;margin:0;padding:0;">{rp(r["total_akumulasi"])}</div>'
+            f'</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
     col_chart, col_cards = st.columns([1.15, 1.35], gap="medium")
     with col_chart:
