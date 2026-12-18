@@ -1768,6 +1768,13 @@ st.markdown(
         background-color: #642c33;
         border-right: 1px solid rgba(100, 44, 51, 0.35);
     }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        padding-top: 0.75rem !important;
+        padding-bottom: 0.75rem !important;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] {
+        margin-bottom: 0 !important;
+    }
     [data-testid="stSidebarNav"] a {
         border-radius: 10px;
         margin: 6px 14px;
