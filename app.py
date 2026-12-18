@@ -608,6 +608,40 @@ def page_history_bulanan():
         .cl-table th.num, .cl-table td.num {
             text-align: right;
         }
+
+        /* Paksa seluruh lapisan kotak selectbox menjadi putih bersih */
+        [data-testid="stSelectbox"] div[data-baseweb="select"],
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
+        [data-testid="stSelectbox"] div[data-baseweb="select"] input {
+            background-color: #ffffff !important;
+            color: #2b211c !important;
+        }
+
+        /* Atur warna bingkai normal & saat diklik (fokus) */
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+            border: 1px solid #e6d8c3 !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
+            border-color: #642c33 !important;
+            box-shadow: 0 0 0 1px #642c33 !important;
+        }
+
+        /* Ubah warna menu dropdown saat dibuka dan opsi yang disorot */
+        div[data-baseweb="popover"],
+        ul[data-baseweb="menu"],
+        ul[data-baseweb="menu"] li {
+            background-color: #ffffff !important;
+            color: #2b211c !important;
+        }
+        ul[data-baseweb="menu"] li:hover,
+        ul[data-baseweb="menu"] li[aria-selected="true"] {
+            background-color: #f7f1e6 !important;
+            color: #642c33 !important;
+        }
+        
         </style>
         """,
         unsafe_allow_html=True,
