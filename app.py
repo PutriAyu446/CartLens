@@ -1820,10 +1820,12 @@ st.markdown(
     [data-testid="stHorizontalBlock"] [data-testid="stMetric"],
     [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]),
     [data-testid="stColumn"] [data-testid="stVerticalBlock"] [data-testid="stVerticalBlock"]:has([data-testid="stVegaLiteChart"]),
+    [data-testid="stVerticalBlock"] > [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] [data-testid="stVegaLiteChart"]),
     [data-testid="stLayoutWrapper"]:has(> [data-testid="stVegaLiteChart"]) > div,
     div:has(> [data-testid="stElementToolbar"] + [data-testid="stVegaLiteChart"]) {
         background-color: #ffffff !important;
         border-radius: 0.5rem;
+        overflow: hidden !important;
     }
     [data-testid="stProgress"] [role="progressbar"] > div,
     [data-testid="stProgress"] [role="progressbar"] > div > div,
