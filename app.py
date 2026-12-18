@@ -551,6 +551,28 @@ def page_history_bulanan():
             box-sizing: border-box !important;
         }
 
+        /* Selectbox & Tabel background putih (#ffffff) dengan warna font serasi */
+        [data-baseweb="select"] > div {
+            background-color: #ffffff !important;
+            color: #4a3b32 !important;
+            border-color: #e6d8c3 !important;
+        }
+        [data-testid="stDataFrame"],
+        [data-testid="stDataFrame"] > div {
+            background-color: #ffffff !important;
+            border-radius: 12px !important;
+            --gdg-bg-cell: #ffffff;
+            --gdg-bg-cell-medium: #ffffff;
+            --gdg-bg-header: #ffffff;
+            --gdg-bg-header-has-focus: #fdf8ee;
+            --gdg-bg-header-hovered: #fdf8ee;
+            --gdg-text-dark: #4a3b32;
+            --gdg-text-medium: #6b574b;
+            --gdg-text-header: #642c33;
+            --gdg-border-color: #ece3d5;
+            --gdg-horizontal-border-color: #ece3d5;
+        }
+
         /* Agar semua nama kategori tampil utuh dan turun baris otomatis */
         [data-testid="stMetricValue"],
         [data-testid="stMetricValue"] > div {
