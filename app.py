@@ -701,13 +701,16 @@ def page_history_bulanan():
                     ],
                 )
                 pie_text = base_pie.mark_text(
-                    radius=78,
+                    radius=79,
                     font="Poppins",
                     fontSize=11,
                     fontWeight="bold",
                     color="#ffffff",
+                    align="center",
+                    baseline="middle",
                 ).encode(
                     text=alt.Text("persen_label:N"),
+                    detail="kategori_label:N",
                 )
                 pie = (
                     alt.layer(pie_arc, pie_text)
