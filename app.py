@@ -1819,7 +1819,7 @@ st.markdown(
     [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"],
     [data-testid="stHorizontalBlock"] [data-testid="stMetric"],
     [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]),
-    [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stVegaLiteChart"]),
+    [data-testid="stColumn"] [data-testid="stVerticalBlock"] [data-testid="stVerticalBlock"]:has([data-testid="stVegaLiteChart"]),
     [data-testid="stLayoutWrapper"]:has(> [data-testid="stVegaLiteChart"]) > div,
     div:has(> [data-testid="stElementToolbar"] + [data-testid="stVegaLiteChart"]) {
         background-color: #ffffff !important;
