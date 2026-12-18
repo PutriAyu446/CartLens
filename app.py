@@ -552,7 +552,9 @@ def page_history_bulanan():
         }
 
         /* Selectbox & Tabel background putih (#ffffff) dengan warna font serasi */
-        [data-baseweb="select"] > div {
+        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
+        div[data-testid="stSelectbox"] [role="combobox"] {
             background-color: #ffffff !important;
             color: #4a3b32 !important;
             border-color: #e6d8c3 !important;
