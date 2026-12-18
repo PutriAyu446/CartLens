@@ -534,23 +534,18 @@ def page_history_bulanan():
             letter-spacing: 0.02em !important;
         }
 
-        /* Pasang border penuh langsung di kartu metric agar tidak tertimpa/terputus */
+        /* Rapikan padding teks di dalam kartu metric tanpa membuat kotak ganda */
         [data-testid="stMetric"] {
-            background-color: #ffffff !important;
-            border: 1px solid #e6d8c3 !important;
-            border-radius: 12px !important;
+            background-color: transparent !important;
             padding: 1rem 1.25rem !important;
-            box-sizing: border-box !important;
-            height: 100% !important;
-            box-shadow: 0 1px 4px rgba(100, 44, 51, 0.05) !important;
+            border: none !important;
+            box-shadow: none !important;
         }
         
-        /* Hilangkan border lama di pembungkus kolom */
         [data-testid="stColumn"]:has([data-testid="stMetric"]),
         [data-testid="column"]:has([data-testid="stMetric"]) {
-            border: none !important;
-            display: flex !important;
-            flex-direction: column !important;
+            border: 1px solid #e6d8c3 !important;
+            border-radius: 12px !important;
         }
 
         /* Agar semua nama kategori tampil utuh dan turun baris otomatis */
