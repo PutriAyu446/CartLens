@@ -534,23 +534,20 @@ def page_history_bulanan():
             letter-spacing: 0.02em !important;
         }
 
-        /* Pasang border penuh langsung di kartu metric agar tidak tertimpa/terputus */
+        /* Rapikan padding teks di dalam kartu metric tanpa membuat kotak ganda */
         [data-testid="stMetric"] {
+            background-color: transparent !important;
+            padding: 1rem 1.25rem !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stColumn"]:has([data-testid="stMetric"]),
+        [data-testid="column"]:has([data-testid="stMetric"]) {
             background-color: #ffffff !important;
             border: 1px solid #e6d8c3 !important;
             border-radius: 12px !important;
-            padding: 1rem 1.25rem !important;
+            overflow: hidden !important;
             box-sizing: border-box !important;
-            height: 100% !important;
-            box-shadow: 0 1px 4px rgba(100, 44, 51, 0.05) !important;
-        }
-        
-        /* Hilangkan border lama di pembungkus kolom */
-        [data-testid="stColumn"]:has([data-testid="stMetric"]),
-        [data-testid="column"]:has([data-testid="stMetric"]) {
-            border: none !important;
-            display: flex !important;
-            flex-direction: column !important;
         }
 
         /* Agar semua nama kategori tampil utuh dan turun baris otomatis */
@@ -563,6 +560,87 @@ def page_history_bulanan():
             overflow-wrap: break-word !important;
             line-height: 1.25 !important;
         }
+
+        /* Ubah background kotak selectbox (dropdown) jadi putih */
+        div[data-baseweb="select"] > div {
+            background-color: #ffffff !important;
+            border-color: #e6d8c3 !important;
+            border-radius: 10px !important;
+        }
+        /* Ubah background opsi di dalam menu dropdown */
+        ul[data-baseweb="menu"] {
+            background-color: #ffffff !important;
+        }
+
+        /* Styling tabel HTML putih bersih */
+        .cl-table-wrap {
+            background-color: #ffffff;
+            border: 1px solid #e6d8c3;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+        .cl-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+        }
+        .cl-table th {
+            background-color: #ffffff;
+            color: #642c33;
+            font-weight: 600;
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 2px solid #e6d8c3;
+        }
+        .cl-table td {
+            background-color: #ffffff;
+            color: #2b211c;
+            padding: 10px 14px;
+            border-bottom: 1px solid #f0e8dc;
+        }
+        .cl-table tr:last-child td {
+            border-bottom: none;
+        }
+        .cl-table th.num, .cl-table td.num {
+            text-align: right;
+        }
+
+        /* Paksa seluruh lapisan kotak selectbox menjadi putih bersih */
+        [data-testid="stSelectbox"] div[data-baseweb="select"],
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
+        [data-testid="stSelectbox"] div[data-baseweb="select"] input {
+            background-color: #ffffff !important;
+            color: #2b211c !important;
+        }
+
+        /* Atur warna bingkai normal & saat diklik (fokus) */
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+            border: 1px solid #e6d8c3 !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
+            border-color: #642c33 !important;
+            box-shadow: 0 0 0 1px #642c33 !important;
+        }
+
+        /* Ubah warna menu dropdown saat dibuka dan opsi yang disorot */
+        div[data-baseweb="popover"],
+        ul[data-baseweb="menu"],
+        ul[data-baseweb="menu"] li {
+            background-color: #ffffff !important;
+            color: #2b211c !important;
+        }
+        ul[data-baseweb="menu"] li:hover,
+        ul[data-baseweb="menu"] li[aria-selected="true"] {
+            background-color: #f7f1e6 !important;
+            color: #642c33 !important;
+        }
+
         </style>
         """,
         unsafe_allow_html=True,
@@ -710,7 +788,42 @@ def page_history_bulanan():
     tampil = detail[["tanggal", "struk", "item", "kategori_label", "jenis", "harga"]].copy()
     tampil["harga"] = tampil["harga"].astype(int)
     tampil.columns = ["Tanggal", "Struk", "Item", "Kategori", "Jenis", "Harga (Rp)"]
-    st.dataframe(tampil, use_container_width=True, hide_index=True)
+
+    rows_html = ""
+    for _, row in tampil.iterrows():
+        rows_html += (
+            f"<tr>"
+            f"<td>{row['Tanggal']}</td>"
+            f"<td>{row['Struk']}</td>"
+            f"<td>{row['Item']}</td>"
+            f"<td>{row['Kategori']}</td>"
+            f"<td>{row['Jenis']}</td>"
+            f"<td class='num'>{int(row['Harga (Rp)']):,}".replace(",", ".") + "</td>"
+            f"</tr>"
+        )
+
+    st.markdown(
+        f"""
+        <div class="cl-table-wrap">
+            <table class="cl-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Struk</th>
+                        <th>Item</th>
+                        <th>Kategori</th>
+                        <th>Jenis</th>
+                        <th class="num">Harga (Rp)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows_html}
+                </tbody>
+            </table>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     d1, d2 = st.columns(2)
     with d1:
