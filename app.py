@@ -252,9 +252,19 @@ def show_result(items, bundle, ambang, key):
 def _tampil_budget_item(data, penghasilan):
     r = hitung_ringkasan(data, float(penghasilan))
     if r["alerts"]:
+        warna_alert = {
+            "error": "#a9232d",
+            "warning": "#8a6d0e",
+            "info": "#1e40af",
+            "success": "#166534",
+        }
         with st.expander(f"🔔 Ringkasan Peringatan ({len(r['alerts'])})", expanded=False):
-            for a in r["alerts"]:
-                getattr(st, a["level"])(a["text"])
+            items_html = "".join(
+                f'<li style="color:{warna_alert.get(a["level"], "#642c33")};margin-bottom:6px;">{a["text"]}</li>'
+                for a in r["alerts"]
+            )
+            st.markdown(f'<ul style="margin:0;padding-left:1.25rem;line-height:1.5;">{items_html}</ul>',
+                        unsafe_allow_html=True)
     if r["persen"] is not None:
         cols = st.columns(3)
         info = [("Kebutuhan", r["kebutuhan"], r["persen"]["kebutuhan"], "batas", BATAS["kebutuhan"]),
