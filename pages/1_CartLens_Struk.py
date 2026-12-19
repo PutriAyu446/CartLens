@@ -28,7 +28,7 @@ MODE_AWAL = os.environ.get("CARTLENS_MODE", modeling.MODE_DEFAULT)
 
 PAKET = {
     "Makan siang": [("nasi goreng spesial", 1, 25000), ("es teh manis", 1, 5000)],
-    "Mampir minimarket": [("aqua 600ml", 2, 4000), ("tisu paseo", 1, 15000), ("paracetamol", 1, 5000)],
+    "Mampir minimarket": [("le minerale 600 ml", 2, 4000), ("tisu paseo", 1, 15000), ("paracetamol", 1, 5000)],
     "Akhir pekan": [("tiket bioskop xxi", 2, 50000), ("gojek ride", 2, 18000), ("popcorn caramel", 1, 40000)],
     "Tagihan bulanan": [("token pln 100.000", 1, 102000), ("pulsa telkomsel 50rb", 1, 51000)],
     "Belanja online": [("charger type c", 1, 85000), ("kaos polos hitam", 2, 60000), ("serum niacinamide", 1, 75000)],
