@@ -327,7 +327,7 @@ def _tampil_budget_kating(data, penghasilan):
 
 
 def _tampil_pola_kebiasaan(data_bulan, bulan_label):
-    st.subheader("Deteksi Pola Kebiasaan (Frekuensi vs. Nominal)", anchor=False)
+    st.subheader("Deteksi Pola Kebiasaan", anchor=False)
     if data_bulan.empty:
         st.info(f"Belum ada data item untuk bulan {bulan_label}.")
         return
@@ -353,8 +353,7 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
     if top["frekuensi"] >= 2:
         st.warning(
             f"Kebiasaan paling sering di **{bulan_label}**: **{top['item']}** "
-            f"({int(top['frekuensi'])}x transaksi) dengan total akumulasi **{rp(top['total_akumulasi'])}** "
-            f"(rata-rata {rp(top['rata_nominal'])}/item)."
+            f"({int(top['frekuensi'])}x transaksi) dengan total akumulasi **{rp(top['total_akumulasi'])}**."
         )
     else:
         st.info(f"Belum ada item berulang di bulan {bulan_label} (frekuensi tertinggi masih 1x).")
