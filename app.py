@@ -419,9 +419,13 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
                         x=alt.X(
                             "frekuensi:Q",
                             title="Frekuensi Pembelian (x)",
-                            axis=alt.Axis(tickMinStep=1, format="d"),
+                            axis=alt.Axis(tickMinStep=1, format="d", titleFontWeight="bold"),
                         ),
-                        y=alt.Y("rata_nominal:Q", title="Rata-rata Nominal (Rp)"),
+                        y=alt.Y(
+                            "rata_nominal:Q",
+                            title="Rata-rata Nominal (Rp)",
+                            axis=alt.Axis(titleFontWeight="bold"),
+                        ),
                         color=alt.Color(
                             "rata_nominal:Q",
                             scale=alt.Scale(scheme="blues"),
