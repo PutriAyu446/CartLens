@@ -277,11 +277,37 @@ def _tampil_budget_item(data, penghasilan):
         st.caption("“Sisa uang” = penghasilan dikurangi pengeluaran yang tercatat. Angkanya baru mendekati tabungan "
                    "sungguhan kalau semua pengeluaran bulan itu sudah tersimpan.")
     with st.container(border=True, key="chart_budget_card"):
-        st.bar_chart(
-            pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
-                       "Tabungan": max(r["sisa"], 0)}),
-            y_label="Jumlah (Rp)",
-        )
+        try:
+            import altair as alt
+            df_bar = pd.DataFrame({
+                "Kategori": ["Kebutuhan", "Keinginan", "Tabungan"],
+                "Jumlah": [r["kebutuhan"], r["keinginan"], max(r["sisa"], 0)],
+            })
+            bar = (
+                alt.Chart(df_bar)
+                .mark_bar()
+                .encode(
+                    x=alt.X("Kategori:N", title=None, sort=None),
+                    y=alt.Y("Jumlah:Q", title="Jumlah (Rp)"),
+                    color=alt.Color(
+                        "Kategori:N",
+                        scale=alt.Scale(
+                            domain=["Kebutuhan", "Keinginan", "Tabungan"],
+                            range=["#7B9C87", "#c98376", "#dfb85c"],
+                        ),
+                        legend=None,
+                    ),
+                    tooltip=["Kategori", alt.Tooltip("Jumlah:Q", format=",.0f", title="Jumlah (Rp)")],
+                )
+                .properties(height=280)
+            )
+            st.altair_chart(bar, use_container_width=True)
+        except Exception:  # noqa: BLE001
+            st.bar_chart(
+                pd.Series({"Kebutuhan": r["kebutuhan"], "Keinginan": r["keinginan"],
+                           "Tabungan": max(r["sisa"], 0)}),
+                y_label="Jumlah (Rp)",
+            )
 
 
 def _tampil_budget_kating(data, penghasilan):
