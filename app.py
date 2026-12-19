@@ -920,7 +920,23 @@ def page_insight():
             st.success("Tidak ada nominal yang mencolok dibanding pola pengeluaranmu.")
         else:
             st.warning(f"{len(an)} item bernominal jauh di atas biasanya. Periksa apakah benar.")
-            st.dataframe(an, use_container_width=True)
+            for _, row_an in an.iterrows():
+                kat_an = KATEGORI_LABEL.get(str(row_an["kategori"]), str(row_an["kategori"]).replace("_", " ").title())
+                st.markdown(
+                    f'<div style="background-color:#ffffff;border:1px solid rgba(100,44,51,0.18);border-radius:16px;'
+                    f'padding:14px 18px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;'
+                    f'flex-wrap:wrap;gap:12px;">'
+                    f'<div style="min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25;">'
+                    f'<div style="font-weight:700;color:#642c33;margin:0;padding:0;">{row_an["item"]}</div>'
+                    f'<div style="font-size:12px;color:#7a6a63;margin:0;padding:0;">{kat_an}</div>'
+                    f'</div>'
+                    f'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;line-height:1.25;">'
+                    f'<div style="font-size:12px;color:#7a6a63;margin:0;padding:0;">Harga</div>'
+                    f'<div style="font-weight:700;color:#642c33;margin:0;padding:0;">{rp(row_an["harga"])}</div>'
+                    f'</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
 
 
 def page_upload_struk():
