@@ -919,7 +919,7 @@ def page_insight():
         if an.empty:
             st.success("Tidak ada nominal yang mencolok dibanding pola pengeluaranmu.")
         else:
-            st.warning(f"{len(an)} item bernominal jauh di atas biasanya. Periksa apakah benar.")
+            st.warning("Transaksi yang nominalnya terlihat tidak biasa")
             for _, row_an in an.iterrows():
                 kat_an = KATEGORI_LABEL.get(str(row_an["kategori"]), str(row_an["kategori"]).replace("_", " ").title())
                 st.markdown(
