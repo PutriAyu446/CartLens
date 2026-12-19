@@ -45,17 +45,6 @@ EMOJI = {"makanan_minuman": "🍜", "transportasi": "🚗", "kesehatan": "💊",
 WARNA = {"makanan_minuman": "#FFE0B2", "transportasi": "#BBDEFB", "kesehatan": "#C8E6C9", "hiburan": "#E1BEE7",
          "tagihan": "#FFF9C4", "perawatan_diri": "#F8BBD0", "elektronik_gadget": "#B2EBF2",
          "rumah_tangga": "#D7CCC8", "lainnya": "#E0E0E0"}
-CHART_WARNA = {
-    "makanan_minuman": "#642c33",
-    "transportasi": "#8c9dad",
-    "tagihan": "#dfb85c",
-    "hiburan": "#9f6569",
-    "perawatan_diri": "#eab6aa",
-    "kesehatan": "#7b9c87",
-    "elektronik_gadget": "#536b82",
-    "rumah_tangga": "#c98376",
-    "lainnya": "#a89a8e",
-}
 KATEGORI_LABEL = {
     "makanan_minuman": "Makanan & Minuman",
     "transportasi": "Transportasi",
@@ -73,15 +62,13 @@ PESAN = ["Terima kasih sudah belanja! (◕‿◕)", "Dompetmu aman bersama CartL
 
 CSS = """
 <style>
-.cl-ringkas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}
-.cl-kartu{border-radius:10px;padding:10px 12px;border:1px solid rgba(0,0,0,.06)}
-.cl-kartu-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#555;margin-bottom:2px}
-.cl-kartu-nilai{font-size:16px;font-weight:700;color:#1f2937}
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 .cl-item-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
 .cl-item-nama{font-size:15px;font-weight:700;color:#1f2937}
 .cl-item-meta{font-size:14px;font-weight:600;color:#374151;white-space:nowrap}
-.cl-yakin{display:inline-block;font-size:11px;font-weight:600;background:#eef2ff;color:#4338ca;
+.cl-yakin{display:inline-block;font-size:11px;font-weight:600;background:#f6ecdb;color:#642c33;
   padding:2px 8px;border-radius:999px;margin-left:6px}
+.cl-yakin-cek{background:#fef3c7;color:#92400e}
 .st-key-cl_paket_makan_siang button,
 .st-key-cl_paket_minimarket button,
 .st-key-cl_paket_akhir_pekan button,
@@ -114,6 +101,7 @@ CSS = """
 .cl-mat{background-size:100% 100%;background-repeat:no-repeat;background-position:center;padding:72px 44px 76px;max-width:440px;margin:0 auto;border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
 .cl-judul-logo{height:76px;width:auto;display:block;margin:-10px 0 8px;image-rendering:pixelated}
 [data-testid="stMainBlockContainer"]{padding-top:2.2rem !important}
+[data-testid="InputInstructions"]{display:none !important}
 .cl-struk-logo{height:38px;width:auto;display:inline-block;vertical-align:middle;margin-bottom:2px;image-rendering:pixelated}
 </style>
 """
@@ -168,7 +156,7 @@ def struk_html(items, no, tanggal, kategori=None, selesai=False) -> str:
                 f'<div class="cl-detail">{int(it["qty"])} x {rp(it["harga"])}</div>{pil}</div>'
                 f'<div>{rp(jumlah)}</div></div>')
         isi = "".join(baris)
-    cap = '<div class="cl-cap">TERANALISIS ✓</div>' if selesai and items else ""
+    cap = '<div class="cl-cap">TERKLASIFIKASI ✓</div>' if selesai and items else ""
     n = sum(int(i["qty"]) for i in items)
     logo_uri = _asset_uri(_LOGO_PATH, "image/png")
     logo_html = f'<img class="cl-struk-logo" src="{logo_uri}" alt="CartLens">' if logo_uri else "🛒 CartLens"
@@ -283,7 +271,7 @@ def main():
 
             st.date_input("🗓️ Tanggal struk", value=tanggal, key=KUNCI + "tanggal_input")
 
-            label_cetak = f"🧾 Analisis Struk ({len(keranjang)} item)" if keranjang else "🧾 Analisis Struk"
+            label_cetak = f"🧾 Klasifikasi Struk ({len(keranjang)} item)" if keranjang else "🧾 Klasifikasi Struk"
             if st.button(label_cetak, type="primary", disabled=not keranjang,
                          key=KUNCI + "cetak", use_container_width=True):
                 st.session_state[KUNCI + "tanggal"] = st.session_state.get(KUNCI + "tanggal_input", tanggal)
@@ -298,20 +286,34 @@ def main():
     # ---------------- Tahap 2: hasil klasifikasi ----------------
     items = st.session_state[KUNCI + "snapshot"]
     with kiri:
-        st.subheader("Hasil Analisis", anchor=False)
+        st.subheader("Hasil Klasifikasi", anchor=False)
         st.caption("Kurang pas? Langsung ubah kategori atau jenis di tiap item, struk ikut berubah.")
+        st.markdown(
+            f"""
+            <div style="display:flex; align-items:center; justify-content:space-between; background:#fdf8ee; border:1px solid #e6d8c3; border-radius:12px 12px 0 0; padding:0.65rem 1rem; margin-bottom:0.5rem;">
+                <span style="font-family:'Poppins',sans-serif; font-weight:700; font-size:1rem; color:#642c33;">Item Belanja</span>
+                <span style="background:#f6ecdb; color:#642c33; font-family:'Poppins',sans-serif; font-size:0.78rem; font-weight:600; padding:0.2rem 0.65rem; border-radius:999px;">{len(hasil)} item</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         kat_keys = [k for k in KATEGORI_LABEL if k in bundle["kategori"]] + [
             k for k in bundle["kategori"] if k not in KATEGORI_LABEL
         ]
         kat_options = [nama_kategori(k) for k in kat_keys]
         rows_final = []
         for idx, row in hasil.iterrows():
+            yakin_val = float(row["keyakinan"])
+            yakin_pct = int(round(yakin_val * 100))
+            perlu_cek = yakin_val < ambang
+            yakin_cls = "cl-yakin cl-yakin-cek" if perlu_cek else "cl-yakin"
+            yakin_txt = f"⚠️ {yakin_pct}% yakin · Perlu cek" if perlu_cek else f"{yakin_pct}% yakin"
             with st.container(border=True):
                 st.markdown(
                     f'<div class="cl-item-head">'
                     f'<span class="cl-item-nama">{html.escape(str(row["item"]))}</span>'
                     f'<span class="cl-item-meta">{rp(row["harga"])}'
-                    f'<span class="cl-yakin">{int(round(float(row["keyakinan"]) * 100))}% yakin</span></span>'
+                    f'<span class="{yakin_cls}">{yakin_txt}</span></span>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
@@ -344,46 +346,35 @@ def main():
             })
         final = pd.DataFrame(rows_final)
         per_jenis = final.groupby("jenis_pakai")["harga"].sum()
+        tot_str = rp(final["harga"].sum())
+        keb_str = rp(per_jenis.get("kebutuhan", 0))
+        kei_str = rp(per_jenis.get("keinginan", 0))
+        belum_val = per_jenis.get("belum ditentukan", 0)
         st.markdown(
-            '<div class="cl-ringkas">'
-            f'<div class="cl-kartu" style="background:#ebfbee">'
-            f'<div class="cl-kartu-label">Kebutuhan</div>'
-            f'<div class="cl-kartu-nilai">{rp(per_jenis.get("kebutuhan", 0))}</div></div>'
-            f'<div class="cl-kartu" style="background:#fff0f6">'
-            f'<div class="cl-kartu-label">Keinginan</div>'
-            f'<div class="cl-kartu-nilai">{rp(per_jenis.get("keinginan", 0))}</div></div>'
-            f'<div class="cl-kartu" style="background:#f1f3f5">'
-            f'<div class="cl-kartu-label">Belum ditentukan</div>'
-            f'<div class="cl-kartu-nilai">{rp(per_jenis.get("belum ditentukan", 0))}</div></div>'
-            '</div>',
+            '<p style="font-family:\'Poppins\',sans-serif; font-weight:700; font-size:1rem; color:#642c33; margin:1rem 0 0.5rem 0;">Ringkasan Pengeluaran</p>',
             unsafe_allow_html=True,
         )
-
-        kat_sum = final.groupby("kategori", as_index=False)["harga"].sum()
-        kat_sum["label"] = kat_sum["kategori"].map(nama_kategori)
-        kat_sum["warna"] = kat_sum["kategori"].map(lambda k: CHART_WARNA.get(k, "#a89a8e"))
-        try:
-            import altair as alt
-            chart = (
-                alt.Chart(kat_sum)
-                .mark_bar(cornerRadiusEnd=4)
-                .encode(
-                    x=alt.X("harga:Q", title="Total (Rp)"),
-                    y=alt.Y("label:N", sort="-x", title=None),
-                    color=alt.Color(
-                        "kategori:N",
-                        scale=alt.Scale(domain=kat_sum["kategori"].tolist(), range=kat_sum["warna"].tolist()),
-                        legend=None,
-                    ),
-                    tooltip=["label:N", alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)")],
-                )
-                .properties(height=max(140, 36 * len(kat_sum)), background="transparent")
-                .configure_axis(labelFont="Poppins", titleFont="Poppins", labelColor="#642c33", titleColor="#642c33")
-                .configure_view(strokeWidth=0)
-            )
-            st.altair_chart(chart, use_container_width=True)
-        except Exception:  # noqa: BLE001
-            st.bar_chart(kat_sum.set_index("label")["harga"])
+        st.markdown(
+            f"""
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; width:100%; margin-bottom:0.75rem;">
+                <div style="flex:1 1 auto; min-width:fit-content; background:#fdf8ee; border:1px solid #e6d8c3; border-radius:14px; padding:0.9rem 1rem;">
+                    <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#6b574b; margin-bottom:0.25rem; white-space:nowrap;">💳 Total Belanja</div>
+                    <div style="font-family:'Poppins',sans-serif; font-size:1.35rem; font-weight:700; color:#642c33; white-space:nowrap;">{tot_str}</div>
+                </div>
+                <div style="flex:1 1 auto; min-width:fit-content; background:#DCFCE7; border:1px solid #BBF7D0; border-radius:14px; padding:0.9rem 1rem;">
+                    <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#166534; margin-bottom:0.25rem; white-space:nowrap;">✅ Kebutuhan</div>
+                    <div style="font-family:'Poppins',sans-serif; font-size:1.35rem; font-weight:700; color:#166534; white-space:nowrap;">{keb_str}</div>
+                </div>
+                <div style="flex:1 1 auto; min-width:fit-content; background:#fdf8ee; border:1px solid #e6d8c3; border-radius:14px; padding:0.9rem 1rem;">
+                    <div style="font-family:'Poppins',sans-serif; font-size:0.8rem; color:#6b574b; margin-bottom:0.25rem; white-space:nowrap;">⭐ Keinginan</div>
+                    <div style="font-family:'Poppins',sans-serif; font-size:1.35rem; font-weight:700; color:#9f6569; white-space:nowrap;">{kei_str}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        if belum_val > 0:
+            st.caption(f"Belum ditentukan: {rp(belum_val)}")
 
         simpan_sukses = False
         s1, s2 = st.columns(2)
