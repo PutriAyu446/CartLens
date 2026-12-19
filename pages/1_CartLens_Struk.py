@@ -382,9 +382,13 @@ def main():
             if st.button("💾 Simpan ke Riwayat", type="primary", key=KUNCI + "simpan",
                          use_container_width=True):
                 riw = st.session_state.setdefault("riwayat", {})
-                riw[f"cartlens_{no}"] = final[["item", "kategori", "jenis", "harga"]].assign(
-                    struk=f"CartLens #{no:04d}", tanggal=st.session_state[KUNCI + "tanggal"].isoformat())
-                save_struk(f"cartlens_{no}", riw[f"cartlens_{no}"])
+                simpan_no = no
+                while f"cartlens_{simpan_no}" in riw:
+                    simpan_no += 1
+                simpan_key = f"cartlens_{simpan_no}"
+                riw[simpan_key] = final[["item", "kategori", "jenis", "harga"]].assign(
+                    struk=f"CartLens #{simpan_no:04d}", tanggal=st.session_state[KUNCI + "tanggal"].isoformat())
+                save_struk(simpan_key, riw[simpan_key])
                 simpan_sukses = True
         with s2:
             if st.button("🔄 Coba Struk Baru", key=KUNCI + "baru", use_container_width=True):
