@@ -293,7 +293,7 @@ def _tampil_budget_item(data, penghasilan):
                         "Kategori:N",
                         scale=alt.Scale(
                             domain=["Kebutuhan", "Keinginan", "Tabungan"],
-                            range=["#7B9C87", "#c98376", "#dfb85c"],
+                            range=["#642c33", "#c98376", "#dfb85c"],
                         ),
                         legend=None,
                     ),
