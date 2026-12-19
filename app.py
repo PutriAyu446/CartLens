@@ -288,8 +288,8 @@ def _tampil_budget_item(data, penghasilan):
                 alt.Chart(df_bar)
                 .mark_bar()
                 .encode(
-                    x=alt.X("Kategori:N", title=None, sort=None),
-                    y=alt.Y("Jumlah:Q", title="Jumlah (Rp)"),
+                    x=alt.X("Kategori:N", title=None, sort=None, axis=alt.Axis(labelFontWeight="bold")),
+                    y=alt.Y("Jumlah:Q", title="Jumlah (Rp)", axis=alt.Axis(titleFontWeight="bold")),
                     color=alt.Color(
                         "Kategori:N",
                         scale=alt.Scale(
