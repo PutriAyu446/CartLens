@@ -251,8 +251,10 @@ def show_result(items, bundle, ambang, key):
 
 def _tampil_budget_item(data, penghasilan):
     r = hitung_ringkasan(data, float(penghasilan))
-    for a in r["alerts"]:
-        getattr(st, a["level"])(a["text"])
+    if r["alerts"]:
+        with st.expander(f"🔔 Ringkasan Peringatan ({len(r['alerts'])})", expanded=False):
+            for a in r["alerts"]:
+                getattr(st, a["level"])(a["text"])
     if r["persen"] is not None:
         cols = st.columns(3)
         info = [("Kebutuhan", r["kebutuhan"], r["persen"]["kebutuhan"], "batas", BATAS["kebutuhan"]),
