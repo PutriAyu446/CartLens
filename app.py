@@ -404,7 +404,11 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
 
     col_chart, col_cards = st.columns([1.15, 1.35], gap="medium")
     with col_chart:
-        st.markdown("**Rata-rata Pengeluaran**")
+        st.markdown(
+            '<div style="font-size:1.08rem;font-weight:700;color:#642c33;margin-bottom:6px;">'
+            'Rata-rata Pengeluaran</div>',
+            unsafe_allow_html=True,
+        )
         with st.container(border=True):
             try:
                 import altair as alt
@@ -439,7 +443,11 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
                 st.scatter_chart(pola, x="frekuensi", y="rata_nominal")
 
     with col_cards:
-        st.markdown("**Top 3 Pengeluaran Terbesar**")
+        st.markdown(
+            '<div style="font-size:1.08rem;font-weight:700;color:#642c33;margin-bottom:6px;">'
+            'Top 3 Pengeluaran Terbesar</div>',
+            unsafe_allow_html=True,
+        )
         for _, r in pola.head(3).iterrows():
             _render_kartu_pola(r)
 
