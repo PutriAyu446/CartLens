@@ -910,7 +910,7 @@ def page_insight():
 
     _tampil_pola_kebiasaan(data_bulan, pilih)
 
-    st.subheader("Transaksi tidak biasa", anchor=False)
+    st.subheader("Transaksi yang Perlu Dicek", anchor=False)
     n_valid = int((semua["harga"] > 0).sum())
     if n_valid < 10:
         st.info(f"Deteksi anomali butuh minimal 10 item bernominal. Saat ini baru {n_valid} item tersimpan.")
