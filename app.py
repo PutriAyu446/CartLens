@@ -352,12 +352,14 @@ def _tampil_pola_kebiasaan(data_bulan, bulan_label):
     )
     top = pola.iloc[0]
     if top["frekuensi"] >= 2:
-        st.warning(
-            f"Kebiasaan paling sering di **{bulan_label}**: **{top['item']}** "
-            f"({int(top['frekuensi'])}x transaksi) dengan total akumulasi **{rp(top['total_akumulasi'])}**."
-        )
+        with st.expander("🔁 Ringkasan Kebiasaan Terbanyak", expanded=False):
+            st.markdown(
+                f"- Kebiasaan paling sering di **{bulan_label}**: **{top['item']}** "
+                f"({int(top['frekuensi'])}x transaksi) dengan total akumulasi **{rp(top['total_akumulasi'])}**."
+            )
     else:
-        st.info(f"Belum ada item berulang di bulan {bulan_label} (frekuensi tertinggi masih 1x).")
+        with st.expander("🔁 Ringkasan Kebiasaan Terbanyak", expanded=False):
+            st.markdown(f"- Belum ada item berulang di bulan **{bulan_label}** (frekuensi tertinggi masih 1x).")
 
     med_frek = max(2.0, float(pola["frekuensi"].median()))
     med_nom = float(pola["rata_nominal"].median())
