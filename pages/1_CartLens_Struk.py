@@ -45,6 +45,17 @@ EMOJI = {"makanan_minuman": "🍜", "transportasi": "🚗", "kesehatan": "💊",
 WARNA = {"makanan_minuman": "#FFE0B2", "transportasi": "#BBDEFB", "kesehatan": "#C8E6C9", "hiburan": "#E1BEE7",
          "tagihan": "#FFF9C4", "perawatan_diri": "#F8BBD0", "elektronik_gadget": "#B2EBF2",
          "rumah_tangga": "#D7CCC8", "lainnya": "#E0E0E0"}
+CHART_WARNA = {
+    "makanan_minuman": "#642c33",
+    "transportasi": "#8c9dad",
+    "tagihan": "#dfb85c",
+    "hiburan": "#9f6569",
+    "perawatan_diri": "#eab6aa",
+    "kesehatan": "#7b9c87",
+    "elektronik_gadget": "#536b82",
+    "rumah_tangga": "#c98376",
+    "lainnya": "#a89a8e",
+}
 KATEGORI_LABEL = {
     "makanan_minuman": "Makanan & Minuman",
     "transportasi": "Transportasi",
@@ -350,7 +361,7 @@ def main():
 
         kat_sum = final.groupby("kategori", as_index=False)["harga"].sum()
         kat_sum["label"] = kat_sum["kategori"].map(nama_kategori)
-        kat_sum["warna"] = kat_sum["kategori"].map(lambda k: WARNA.get(k, "#E0E0E0"))
+        kat_sum["warna"] = kat_sum["kategori"].map(lambda k: CHART_WARNA.get(k, "#a89a8e"))
         try:
             import altair as alt
             chart = (
@@ -366,13 +377,15 @@ def main():
                     ),
                     tooltip=["label:N", alt.Tooltip("harga:Q", format=",.0f", title="Total (Rp)")],
                 )
-                .properties(height=max(140, 36 * len(kat_sum)))
-                .configure_axis(labelFont="Poppins", titleFont="Poppins")
+                .properties(height=max(140, 36 * len(kat_sum)), background="transparent")
+                .configure_axis(labelFont="Poppins", titleFont="Poppins", labelColor="#642c33", titleColor="#642c33")
+                .configure_view(strokeWidth=0)
             )
             st.altair_chart(chart, use_container_width=True)
         except Exception:  # noqa: BLE001
             st.bar_chart(kat_sum.set_index("label")["harga"])
 
+        simpan_sukses = False
         s1, s2 = st.columns(2)
         with s1:
             if st.button("💾 Simpan ke Riwayat", type="primary", key=KUNCI + "simpan",
@@ -381,13 +394,15 @@ def main():
                 riw[f"cartlens_{no}"] = final[["item", "kategori", "jenis", "harga"]].assign(
                     struk=f"CartLens #{no:04d}", tanggal=st.session_state[KUNCI + "tanggal"].isoformat())
                 save_struk(f"cartlens_{no}", riw[f"cartlens_{no}"])
-                st.success("Tersimpan! Cek hasilnya di menu **History Bulanan** atau **Insight**.")
+                simpan_sukses = True
         with s2:
             if st.button("🔄 Coba Struk Baru", key=KUNCI + "baru", use_container_width=True):
                 st.session_state[KUNCI + "keranjang"] = []
                 st.session_state[KUNCI + "hasil"] = None
                 st.session_state[KUNCI + "no"] = no + 1
                 st.rerun()
+        if simpan_sukses:
+            st.success("Tersimpan! Cek hasilnya di menu **History Bulanan** atau **Insight**.")
     with kanan:
         st.markdown(struk_html(items, no, st.session_state[KUNCI + "tanggal"],
                                kategori=list(final["kategori"]), selesai=True), unsafe_allow_html=True)
