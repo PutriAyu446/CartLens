@@ -285,23 +285,18 @@ def _tampil_budget_item(data, penghasilan):
             })
             bar = (
                 alt.Chart(df_bar)
-                .mark_bar(
-                    color=alt.Gradient(
-                        gradient="linear",
-                        stops=[
-                            alt.GradientStop(color="#c99f3c", offset=0),
-                            alt.GradientStop(color="#dfb85c", offset=0.55),
-                            alt.GradientStop(color="#ecd38d", offset=1),
-                        ],
-                        x1=1,
-                        x2=1,
-                        y1=1,
-                        y2=0,
-                    )
-                )
+                .mark_bar()
                 .encode(
                     x=alt.X("Kategori:N", title=None, sort=None),
                     y=alt.Y("Jumlah:Q", title="Jumlah (Rp)"),
+                    color=alt.Color(
+                        "Kategori:N",
+                        scale=alt.Scale(
+                            domain=["Kebutuhan", "Keinginan", "Tabungan"],
+                            range=["#7B9C87", "#c98376", "#dfb85c"],
+                        ),
+                        legend=None,
+                    ),
                     tooltip=["Kategori", alt.Tooltip("Jumlah:Q", format=",.0f", title="Jumlah (Rp)")],
                 )
                 .properties(height=280)
