@@ -51,11 +51,15 @@ def load_ocr():
 
 
 def read_receipt(image: Image.Image):
+    import gc
     image = ImageOps.exif_transpose(image).convert("RGB")
     w, h = image.size
-    scale = min(1800 / max(w, h), 2.5)  # perbesar foto kecil, kecilkan foto raksasa
+    scale = min(1280 / max(w, h), 2.0)  # hemat RAM di cloud sambil menjaga teks terbaca
     if abs(scale - 1) > 0.05:
         image = image.resize((int(w * scale), int(h * scale)), Image.LANCZOS)
+    raw = load_ocr().readtext(np.array(image), detail=1, paragraph=False)
+    gc.collect()
+    return ocr_utils.group_lines(raw), raw
     raw = load_ocr().readtext(np.array(image))
     return group_lines(raw), raw
 
